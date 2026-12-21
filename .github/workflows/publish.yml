@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           PACKAGE="dist/no-cookie-banners-${VERSION}.zip"
           unzip -tq "$PACKAGE"
-          unzip -Z1 "$PACKAGE" | grep -qx 'manifest.json'
+          grep -qx 'manifest.json' < <(unzip -Z1 "$PACKAGE")
           PACKAGED_VERSION="$(unzip -p "$PACKAGE" manifest.json | jq -r '.version')"
           if [[ "$PACKAGED_VERSION" != "$VERSION" ]]; then
             echo "The zip's manifest says version $PACKAGED_VERSION, expected $VERSION" >&2
