@@ -83,3 +83,21 @@ test('shows the record of a page restored by Back', async ({ context, extension,
       record: { entries: [{ cmp: 'cookieyes', outcome: 'clicked', url: bannerUrl }] },
     });
 });
+
+test('records a banner handled in a frame on the frame’s page', async ({ context, extension, origin }) => {
+  const page = await context.newPage();
+  const url = `${origin}/frame-banner.html`;
+  await page.goto(url);
+
+  const frame = page.frameLocator('#consent-frame');
+  await expect(frame.locator('body')).toHaveAttribute('data-action', 'reject');
+  await expect(frame.locator('.ncmp__banner.ncmp__active')).toHaveCount(0);
+  await expect
+    .poll(() => extension.tabState(url))
+    .toMatchObject({
+      badge: '1',
+      record: {
+        entries: [{ cmp: 'consentmanager-ncmp', outcome: 'clicked', url: expect.stringContaining('ncmp-frame') }],
+      },
+    });
+});

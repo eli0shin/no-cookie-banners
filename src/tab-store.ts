@@ -8,7 +8,7 @@ export function storageKey(tabId: number): string {
 export async function readTab(tabId: number): Promise<TabState> {
   const key = storageKey(tabId);
   const stored = (await chrome.storage.session.get(key))[key] as TabState | undefined;
-  return stored ?? emptyTab();
+  return { ...emptyTab(), ...stored };
 }
 
 export async function writeTab(tabId: number, tab: TabState): Promise<void> {

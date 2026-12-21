@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>consentmanager banner in a frame</title>
+  </head>
+  <body>
+    <!-- Matches autoconsent's bundled "consentmanager-ncmp" rule, which also runs in frames. -->
+    <div id="ncmp__tool">
+      <div class="ncmp__banner ncmp__active">
+        <p>We use cookies.</p>
+        <button>Accept</button>
+        <button>Reject</button>
+      </div>
+    </div>
+    <script>
+      // consentmanager's API; the rule's opt-out calls window.__npcmp('reject') from the page world.
+      window.__npcmp = (action) => {
+        document.querySelector('.ncmp__banner').classList.remove('ncmp__active');
+        document.body.dataset.action = action;
+      };
+    </script>
+  </body>
+</html>

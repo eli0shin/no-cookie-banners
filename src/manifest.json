@@ -22,7 +22,7 @@
     }
   ],
   "host_permissions": ["*://*/*"],
-  "permissions": ["scripting", "storage"],
+  "permissions": ["scripting", "storage", "webNavigation"],
   "action": {
     "default_title": "No Cookie Banners",
     "default_popup": "popup.html",

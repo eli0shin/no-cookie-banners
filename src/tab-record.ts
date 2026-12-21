@@ -28,17 +28,20 @@ export interface PageRecord {
 export interface TabState {
   /** The page shown in the tab. */
   shown?: string;
-  /** A page Chrome is prerendering in the tab, not yet shown. */
-  prerendering?: string;
+  /** Pages Chrome is prerendering in the tab, not yet shown, oldest first. */
+  prerendering: string[];
   /** Records, most recently started or shown last. */
   pages: PageRecord[];
 }
 
-/** Records kept per tab: enough for the pages Chrome keeps in its back/forward cache. */
-export const MAX_PAGES = 10;
+/** Prerendering pages tracked per tab: Chrome prerenders at most 10 at once, dropping the oldest. */
+export const MAX_PRERENDERS = 10;
+
+/** Records kept per tab: the shown page, every prerender, and pages in the back/forward cache. */
+export const MAX_PAGES = 20;
 
 export function emptyTab(): TabState {
-  return { pages: [] };
+  return { prerendering: [], pages: [] };
 }
 
 /** The record of the page shown in the tab, or an empty one. */
@@ -47,7 +50,7 @@ export function shownPage(tab: TabState): PageRecord {
 }
 
 function keepRecent(tab: TabState, pages: PageRecord[]): PageRecord[] {
-  const keep = new Set([tab.shown, tab.prerendering]);
+  const keep = new Set([tab.shown, ...tab.prerendering]);
   let excess = pages.length - MAX_PAGES;
   return pages.filter((page) => {
     if (excess > 0 && !keep.has(page.documentId)) {
@@ -60,9 +63,10 @@ function keepRecent(tab: TabState, pages: PageRecord[]): PageRecord[] {
 
 /** A page started loading in the tab's top frame, shown or prerendering. Its record starts empty. */
 export function pageStarted(tab: TabState, documentId: string, prerendering: boolean): TabState {
+  const others = tab.prerendering.filter((id) => id !== documentId);
   const next: TabState = prerendering
-    ? { ...tab, prerendering: documentId }
-    : { ...tab, shown: documentId, prerendering: tab.prerendering === documentId ? undefined : tab.prerendering };
+    ? { ...tab, prerendering: [...others, documentId].slice(-MAX_PRERENDERS) }
+    : { ...tab, shown: documentId, prerendering: others };
   const pages = [...tab.pages.filter((page) => page.documentId !== documentId), { documentId, entries: [] }];
   return { ...next, pages: keepRecent(next, pages) };
 }
@@ -73,7 +77,7 @@ export function pageShown(tab: TabState, documentId: string): TabState {
   const next: TabState = {
     ...tab,
     shown: documentId,
-    prerendering: tab.prerendering === documentId ? undefined : tab.prerendering,
+    prerendering: tab.prerendering.filter((id) => id !== documentId),
   };
   const pages = [...tab.pages.filter((candidate) => candidate.documentId !== documentId), page];
   return { ...next, pages: keepRecent(next, pages) };

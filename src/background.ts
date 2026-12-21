@@ -77,12 +77,20 @@ function updateTab(tabId: number, change: (tab: TabState) => TabState): void {
 }
 
 /**
- * The page a frame's message belongs to. A top frame is its own page. A subframe belongs to the
- * page being prerendered if it is prerendering, else to the shown page; cached pages are frozen and send nothing.
+ * The top-level document (page) a frame belongs to, found by walking up its parent frames. A tab can
+ * hold several pages at once (shown, prerendering, cached), so the tab alone doesn't say which.
  */
-function pageOf(tab: TabState, sender: Sender, isTop: boolean): string | undefined {
-  if (isTop) return sender.documentId;
-  return sender.documentLifecycle === 'prerender' ? tab.prerendering : tab.shown;
+async function pageOf(sender: Sender, isTop: boolean): Promise<string | undefined> {
+  let documentId = sender.documentId;
+  if (isTop) return documentId;
+  // Frames nest only so deep; the bound guards against a loop.
+  for (let depth = 0; documentId && depth < 64; depth++) {
+    const frame = await chrome.webNavigation.getFrame({ documentId }).catch(() => null);
+    if (!frame) return undefined;
+    if (!frame.parentDocumentId) return documentId;
+    documentId = frame.parentDocumentId;
+  }
+  return undefined;
 }
 
 void chrome.action.setBadgeBackgroundColor({ color: '#1f6f4a' });
@@ -112,9 +120,8 @@ chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
     default: {
       const entry = entryFor(message, Date.now());
       if (!entry) break;
-      updateTab(tabId, (tab) => {
-        const documentId = pageOf(tab, sender, message.isTop);
-        return documentId ? withEntry(tab, documentId, entry) : tab;
+      void pageOf(sender, message.isTop).then((documentId) => {
+        if (documentId) updateTab(tabId, (tab) => withEntry(tab, documentId, entry));
       });
     }
   }

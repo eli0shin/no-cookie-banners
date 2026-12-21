@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PAGES,
+  MAX_PRERENDERS,
   badgeText,
   badgeTitle,
   emptyTab,
@@ -78,20 +79,38 @@ describe('pages in a tab', () => {
     let tab = withEntry(pageStarted(emptyTab(), 'a', false), 'a', entry('onetrust'));
     tab = withEntry(pageStarted(tab, 'p', true), 'p', entry('cookieyes'));
     expect(shownPage(tab).entries.map((e) => e.cmp)).toEqual(['onetrust']);
-    expect(tab.prerendering).toBe('p');
+    expect(tab.prerendering).toEqual(['p']);
 
     tab = pageShown(tab, 'p');
     expect(shownPage(tab).entries.map((e) => e.cmp)).toEqual(['cookieyes']);
-    expect(tab.prerendering).toBeUndefined();
+    expect(tab.prerendering).toEqual([]);
   });
 
-  it('keeps at most MAX_PAGES records, always keeping the shown and prerendering pages', () => {
+  it('keeps each of several prerendering pages’ records apart', () => {
+    let tab = pageStarted(emptyTab(), 'a', false);
+    tab = pageStarted(tab, 'p1', true);
+    tab = pageStarted(tab, 'p2', true);
+    tab = withEntry(tab, 'p1', entry('sourcepoint-frame'));
+
+    expect(shownPage(pageShown(tab, 'p1')).entries.map((e) => e.cmp)).toEqual(['sourcepoint-frame']);
+    expect(shownPage(pageShown(tab, 'p2')).entries).toEqual([]);
+  });
+
+  it('tracks at most MAX_PRERENDERS prerendering pages, dropping the oldest', () => {
+    let tab = pageStarted(emptyTab(), 'a', false);
+    for (let i = 0; i <= MAX_PRERENDERS; i++) tab = pageStarted(tab, `p${i}`, true);
+    expect(tab.prerendering).toHaveLength(MAX_PRERENDERS);
+    expect(tab.prerendering).not.toContain('p0');
+  });
+
+  it('keeps at most MAX_PAGES records, always keeping the shown and every prerendering page', () => {
     let tab = pageStarted(emptyTab(), 'first', false);
-    tab = pageStarted(tab, 'prerender', true);
+    for (let i = 0; i < MAX_PRERENDERS; i++) tab = pageStarted(tab, `prerender${i}`, true);
     for (let i = 0; i < MAX_PAGES + 5; i++) tab = pageStarted(tab, `p${i}`, false);
     tab = pageShown(tab, 'first');
     expect(tab.pages).toHaveLength(MAX_PAGES);
-    expect(tab.pages.map((p) => p.documentId)).toEqual(expect.arrayContaining(['first', 'prerender']));
+    expect(tab.pages.map((p) => p.documentId)).toEqual(expect.arrayContaining(['first', ...tab.prerendering]));
+    expect(tab.prerendering).toHaveLength(MAX_PRERENDERS);
   });
 
   it('drops entries for a page the tab no longer keeps', () => {
