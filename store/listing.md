@@ -6,11 +6,12 @@ What the Developer Dashboard holds for the item. The store keeps these fields it
 
 - **Name and summary:** from the manifest (`name`, `description`).
 - **Category:** Tools.
-- **Language:** English.
+- **Language:** English (United States).
 - **Icon:** `src/icons/icon-128.png`.
 - **Screenshot:** `store/screenshot.png` (1280×800).
 - **Small promo tile:** `store/promo-tile.png` (440×280).
-- **Homepage and support URL:** https://github.com/eli0shin/no-cookie-banners
+- **Homepage URL:** https://github.com/eli0shin/no-cookie-banners
+- **Support URL:** https://github.com/eli0shin/no-cookie-banners/issues
 
 Render the images again after changing `store/screenshot.html` or `store/promo-tile.html`: `node store/render.mjs`.
 
@@ -32,15 +33,15 @@ Render the images again after changing `store/screenshot.html` or `store/promo-t
 
 - **Single purpose:** Dismisses cookie consent banners on the web pages you visit, so you don't have to.
 - **Permission justifications:**
-  - `scripting`: runs autoconsent's page-world steps, which some consent platforms' rules need in order to dismiss their banner.
-  - `storage`: keeps the per-tab record of handled banners that the badge and popup show, in session storage.
-  - `webNavigation`: finds which page a frame belongs to, so a banner handled in a frame is counted on the right page.
-  - Host permissions (all http and https sites): cookie banners appear on any site, so the content script must run on every page to find and dismiss them.
-- **Remote code:** No. All code and rules are in the package.
+  - `scripting`: Runs autoconsent's page-world steps, which some consent platforms' rules need in order to dismiss their banner. Only snippets bundled in the extension run; no code is fetched or received.
+  - `storage`: Keeps the per-tab record of handled banners that the toolbar badge and popup show, in session storage.
+  - `webNavigation`: Finds which page a frame belongs to, so a banner handled in a frame is counted on the right page.
+  - Host permissions (all http and https sites): Cookie banners appear on any site, so the content script must run on every http and https page to find and dismiss them.
 - **Data usage:** collects none of the listed data types. Certifies that it doesn't sell or transfer user data to third parties, doesn't use or transfer it for purposes unrelated to the item's single purpose, and doesn't use or transfer it to determine creditworthiness or for lending.
-- **Privacy policy URL:** none needed, since no user data is collected.
+- **Privacy policy URL:** https://github.com/eli0shin/no-cookie-banners/blob/main/PRIVACY.md (`PRIVACY.md`). The store requires a reachable one before an item can be submitted.
 
 ## Distribution
 
 - **Visibility:** Unlisted (map 001, D7): installable from its link, not shown in store search.
+- **Payments:** free of charge.
 - **Regions:** all.
