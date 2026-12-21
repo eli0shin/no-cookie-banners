@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Test page CMP</title>
+    <style>
+      #privacy-test-page-cmp-test {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 24px;
+        background: #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>autoconsent's test page CMP</h1>
+    <!-- Matches autoconsent's bundled "Test page CMP" rule, whose opt-out runs a page-world snippet (eval). -->
+    <div id="privacy-test-page-cmp-test">
+      <p>This site uses cookies.</p>
+      <button id="accept-all">Accept all</button>
+      <button id="reject-all">Reject all</button>
+    </div>
+    <script>
+      window.results = { results: [] };
+      for (const id of ['accept-all', 'reject-all']) {
+        document.getElementById(id).addEventListener('click', () => {
+          window.results.results.push(id === 'reject-all' ? 'button_clicked' : 'accepted');
+          document.getElementById('privacy-test-page-cmp-test').remove();
+        });
+      }
+    </script>
+  </body>
+</html>

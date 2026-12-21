@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>CookieYes banner</title>
+    <style>
+      .cky-consent-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 24px;
+        background: #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site using CookieYes</h1>
+    <div class="cky-consent-container">
+      <p>We value your privacy. We use cookies to enhance your browsing experience.</p>
+      <button data-cky-tag="settings-button">Customise</button>
+      <button data-cky-tag="reject-button">Reject All</button>
+      <button data-cky-tag="accept-button">Accept All</button>
+    </div>
+    <script>
+      for (const button of document.querySelectorAll('.cky-consent-container button')) {
+        button.addEventListener('click', () => {
+          document.body.dataset.clicked = button.dataset.ckyTag;
+          if (button.dataset.ckyTag !== 'settings-button') document.querySelector('.cky-consent-container').remove();
+        });
+      }
+    </script>
+  </body>
+</html>

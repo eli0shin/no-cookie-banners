@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Banner in a cross-origin frame</title>
+  </head>
+  <body>
+    <h1>A site whose consent banner is in a frame from another origin</h1>
+    <iframe id="consent-frame" title="Consent" width="400" height="200"></iframe>
+    <script>
+      // The page is served from localhost; 127.0.0.1 is another origin on the same server.
+      document.getElementById('consent-frame').src = `http://127.0.0.1:${location.port}/ncmp-frame.html`;
+    </script>
+  </body>
+</html>
