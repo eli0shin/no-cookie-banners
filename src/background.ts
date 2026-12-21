@@ -1,6 +1,6 @@
-import { evalSnippets, type BackgroundMessage, type EvalMessage } from '@duckduckgo/autoconsent';
+import { evalSnippets, type EvalMessage } from '@duckduckgo/autoconsent';
 import { initResponse } from './init-response';
-import type { FromContent } from './messages';
+import type { FromContent, ToContent } from './messages';
 import {
   badgeText,
   badgeTitle,
@@ -19,7 +19,7 @@ type Sender = chrome.runtime.MessageSender;
  * Replies go to the sending document rather than its frame id: a prerendered page's frame id
  * changes when it is shown, its document id doesn't.
  */
-function sendToFrame(tabId: number, sender: Sender, message: BackgroundMessage): void {
+function sendToFrame(tabId: number, sender: Sender, message: ToContent): void {
   const options = sender.documentId ? { documentId: sender.documentId } : { frameId: sender.frameId ?? 0 };
   chrome.tabs.sendMessage(tabId, message, options).catch(() => {
     // The frame navigated away or closed before the reply arrived.
@@ -77,12 +77,12 @@ function updateTab(tabId: number, change: (tab: TabState) => TabState): void {
 }
 
 /**
- * The top-level document (page) a frame belongs to, found by walking up its parent frames. A tab can
+ * The top-level document (page) a subframe belongs to, found by walking up its parent frames. A tab can
  * hold several pages at once (shown, prerendering, cached), so the tab alone doesn't say which.
+ * Call it while the frame certainly exists: when it starts.
  */
-async function pageOf(sender: Sender, isTop: boolean): Promise<string | undefined> {
+async function pageOfFrame(sender: Sender): Promise<string | undefined> {
   let documentId = sender.documentId;
-  if (isTop) return documentId;
   // Frames nest only so deep; the bound guards against a loop.
   for (let depth = 0; documentId && depth < 64; depth++) {
     const frame = await chrome.webNavigation.getFrame({ documentId }).catch(() => null);
@@ -107,6 +107,12 @@ chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
         updateTab(tabId, (tab) => pageStarted(tab, documentId, sender.documentLifecycle === 'prerender'));
       }
       sendToFrame(tabId, sender, initResponse(sender.url ?? message.url, message.isTop));
+      // Look up the frame’s page now: by the time its results arrive, the site may have removed the frame.
+      if (!message.isTop) {
+        void pageOfFrame(sender).then((page) => {
+          if (page) sendToFrame(tabId, sender, { type: 'framePage', page });
+        });
+      }
       break;
     }
     case 'pageShown': {
@@ -120,9 +126,8 @@ chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
     default: {
       const entry = entryFor(message, Date.now());
       if (!entry) break;
-      void pageOf(sender, message.isTop).then((documentId) => {
-        if (documentId) updateTab(tabId, (tab) => withEntry(tab, documentId, entry));
-      });
+      const page = message.isTop ? sender.documentId : message.page;
+      if (page) updateTab(tabId, (tab) => withEntry(tab, page, entry));
     }
   }
 });
