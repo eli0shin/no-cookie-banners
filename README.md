@@ -56,7 +56,7 @@ The end-to-end tests serve the pages in `tests/e2e/fixtures/` from a local serve
 
 Each release needs a higher version, so nobody bumps it by hand: the workflow takes major and minor from `package.json` and uses the number of commits on `main` as the last part, for example `0.1.42`. Bump major or minor in `package.json` only to mark a bigger change.
 
-To retry a failed publish, run the workflow from the Actions tab on `main`. It republishes `main`'s current commit, and does nothing if the store already has that version in review or published.
+To retry a failed publish, run the workflow from the Actions tab on `main`. It republishes `main`'s current commit, and does nothing if the store already has that version, or a newer one, in review or published. Re-running an older run therefore never replaces a newer version.
 
 The workflow signs in to Google with GitHub's OIDC token through Workload Identity Federation, so the repository holds no secrets. It reads these repository variables:
 
