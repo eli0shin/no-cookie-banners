@@ -1,0 +1,218 @@
+name: Publish to the Chrome Web Store
+
+# Every merge to main that changes what goes into the extension publishes a new version.
+# Changes to docs, tickets or other workflows don't.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/publish.yml'
+  # Retries a failed publish of main's current commit.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-chrome-web-store
+  cancel-in-progress: false
+
+env:
+  CHROME_EXTENSION_ID: ${{ vars.CHROME_WEBSTORE_EXTENSION_ID }}
+
+jobs:
+  package:
+    name: Check, build and package
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6.0.2
+        with:
+          # The version counts main's commits.
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v6.4.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      # The store needs a higher version for every upload. Major and minor come from package.json;
+      # the last part is the number of commits on main, which grows with every merge.
+      - name: Work out the version
+        id: version
+        run: |
+          set -euo pipefail
+          BASE="$(jq -r '.version' package.json)"
+          if [[ ! "$BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "package.json version $BASE is not major.minor.patch" >&2
+            exit 1
+          fi
+          VERSION="${BASE%.*}.$(git rev-list --count HEAD)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - run: npm ci
+
+      - name: Typecheck, lint, format and unit tests
+        run: npm run check
+
+      - name: Build the unpacked extension and store zip
+        run: |
+          npm version "$VERSION" --no-git-tag-version
+          npm run build
+
+      - name: Install Chromium for the end-to-end tests
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests against the built extension
+        run: npm run test:e2e
+
+      - name: Validate the store zip
+        run: |
+          set -euo pipefail
+          PACKAGE="dist/no-cookie-banners-${VERSION}.zip"
+          unzip -tq "$PACKAGE"
+          grep -qx 'manifest.json' < <(unzip -Z1 "$PACKAGE")
+          PACKAGED_VERSION="$(unzip -p "$PACKAGE" manifest.json | jq -r '.version')"
+          if [[ "$PACKAGED_VERSION" != "$VERSION" ]]; then
+            echo "The zip's manifest says version $PACKAGED_VERSION, expected $VERSION" >&2
+            exit 1
+          fi
+
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+      - name: Upload the store zip
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: extension-zip
+          path: dist/no-cookie-banners-${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Upload and submit to the Chrome Web Store
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Authenticate to Google Cloud
+        id: auth
+        uses: google-github-actions/auth@v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.CHROME_WEBSTORE_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.CHROME_WEBSTORE_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+
+      - name: Download the store zip
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: extension-zip
+          path: release
+
+      - name: Upload and submit the new version
+        env:
+          VERSION: ${{ needs.package.outputs.version }}
+          PUBLISHER_ID: ${{ vars.CHROME_WEBSTORE_PUBLISHER_ID }}
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          set -euo pipefail
+          : "${PUBLISHER_ID:?Set the CHROME_WEBSTORE_PUBLISHER_ID repository variable}"
+          : "${CHROME_EXTENSION_ID:?Set the CHROME_WEBSTORE_EXTENSION_ID repository variable}"
+          : "${TOKEN:?Google Cloud authentication returned no access token}"
+
+          PACKAGE="release/no-cookie-banners-${VERSION}.zip"
+          ITEM="publishers/${PUBLISHER_ID}/items/${CHROME_EXTENSION_ID}"
+          API="https://chromewebstore.googleapis.com"
+
+          # Calls the store API and prints the response; on an HTTP error prints it to stderr and fails.
+          store() {
+            local response
+            if ! response="$(curl --silent --show-error --fail-with-body \
+              --header "Authorization: Bearer ${TOKEN}" "$@")"; then
+              echo "Chrome Web Store request failed:" >&2
+              jq . <<< "$response" >&2 || printf '%s\n' "$response" >&2
+              return 1
+            fi
+            printf '%s\n' "$response"
+          }
+
+          STATUS="$(store "${API}/v2/${ITEM}:fetchStatus")"
+          jq . <<< "$STATUS"
+
+          # True when version $1 is the same as or newer than version $2.
+          at_least() {
+            [[ -n "$1" && "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" == "$1" ]]
+          }
+
+          # A retry of this run after the store took its version, or a re-run of an older run after
+          # a newer merge was submitted, has nothing to add and must not cancel the newer submission.
+          SUBMITTED_VERSION="$(jq -r '.submittedItemRevisionStatus.distributionChannels[0].crxVersion // empty' <<< "$STATUS")"
+          PUBLISHED_VERSION="$(jq -r '.publishedItemRevisionStatus.distributionChannels[0].crxVersion // empty' <<< "$STATUS")"
+          for STORE_VERSION in "$SUBMITTED_VERSION" "$PUBLISHED_VERSION"; do
+            if at_least "$STORE_VERSION" "$VERSION"; then
+              echo "The store already has version ${STORE_VERSION}, not older than ${VERSION}; nothing to submit."
+              {
+                echo "### Chrome Web Store"
+                echo "- The store already has version \`${STORE_VERSION}\`; \`${VERSION}\` was not submitted."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+
+          # An older version still in review blocks a new upload. The newer version replaces it.
+          if [[ "$(jq -r '.submittedItemRevisionStatus.state // empty' <<< "$STATUS")" == "PENDING_REVIEW" ]]; then
+            echo "Cancelling the submission still in review, which this version replaces."
+            store --request POST "${API}/v2/${ITEM}:cancelSubmission" > /dev/null
+          fi
+
+          UPLOAD="$(store --request POST --upload-file "$PACKAGE" "${API}/upload/v2/${ITEM}:upload")"
+          jq . <<< "$UPLOAD"
+          # The API reference names the states both IN_PROGRESS and UPLOAD_IN_PROGRESS.
+          UPLOAD_STATE="$(jq -r '.uploadState // empty' <<< "$UPLOAD")"
+          for _ in {1..30}; do
+            [[ "$UPLOAD_STATE" == *IN_PROGRESS ]] || break
+            sleep 10
+            UPLOAD_STATE="$(store "${API}/v2/${ITEM}:fetchStatus" | jq -r '.lastAsyncUploadState // empty')"
+          done
+          if [[ "$UPLOAD_STATE" != "SUCCEEDED" && "$UPLOAD_STATE" != "UPLOAD_SUCCEEDED" ]]; then
+            echo "The store did not accept the upload. Upload state: ${UPLOAD_STATE:-missing}" >&2
+            exit 1
+          fi
+          UPLOADED_VERSION="$(jq -r '.crxVersion // empty' <<< "$UPLOAD")"
+          if [[ -n "$UPLOADED_VERSION" && "$UPLOADED_VERSION" != "$VERSION" ]]; then
+            echo "The store took version $UPLOADED_VERSION instead of $VERSION" >&2
+            exit 1
+          fi
+
+          # Default publishing makes the version live as soon as it passes review.
+          PUBLISH="$(store --request POST --header "Content-Type: application/json" \
+            --data '{"publishType":"DEFAULT_PUBLISH","blockOnWarnings":true}' \
+            "${API}/v2/${ITEM}:publish")"
+          jq . <<< "$PUBLISH"
+          jq -e --arg id "$CHROME_EXTENSION_ID" '.itemId == $id' <<< "$PUBLISH" > /dev/null
+
+          {
+            echo "### Chrome Web Store"
+            echo "- Version: \`${VERSION}\`"
+            echo "- Submission state: \`$(jq -r '.state // "submitted"' <<< "$PUBLISH")\`"
+          } >> "$GITHUB_STEP_SUMMARY"

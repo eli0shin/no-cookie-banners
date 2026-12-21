@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store screenshot, 1280×800</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        width: 1280px;
+        height: 800px;
+        font:
+          15px system-ui,
+          sans-serif;
+        color: #1b1b1b;
+        background: #dfe3e8;
+        overflow: hidden;
+      }
+      .toolbar {
+        height: 56px;
+        background: #f1f3f4;
+        border-bottom: 1px solid #c8ccd0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+      }
+      .address {
+        flex: 1;
+        height: 34px;
+        border-radius: 17px;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        padding: 0 16px;
+        color: #444;
+      }
+      .action {
+        position: relative;
+        width: 32px;
+        height: 32px;
+      }
+      .action img {
+        width: 32px;
+        height: 32px;
+      }
+      .badge {
+        position: absolute;
+        right: -6px;
+        bottom: -4px;
+        background: #1f6f4a;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 1px 4px;
+      }
+      .page {
+        height: 744px;
+        background: #fff;
+        padding: 48px 96px;
+      }
+      .page h1 {
+        font-size: 40px;
+        margin: 0 0 12px;
+      }
+      .page p {
+        max-width: 640px;
+        line-height: 1.6;
+        color: #444;
+      }
+      .placeholder {
+        margin-top: 28px;
+        display: grid;
+        grid-template-columns: repeat(3, 220px);
+        gap: 24px;
+      }
+      .placeholder div {
+        height: 160px;
+        border-radius: 12px;
+        background: #eef1f4;
+      }
+      /* The extension's popup, with the styles of src/popup.html. */
+      .popup {
+        position: absolute;
+        top: 52px;
+        right: 12px;
+        width: 344px;
+        background: #fff;
+        border: 1px solid #c8ccd0;
+        border-radius: 8px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+        padding: 12px;
+        font-size: 13px;
+      }
+      .popup h2 {
+        font-size: 14px;
+        margin: 0 0 8px;
+      }
+      .popup ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .popup li {
+        border-top: 1px solid #e4e4e4;
+        padding: 6px 0;
+      }
+      .outcome {
+        font-weight: 600;
+      }
+      .url {
+        color: #666;
+        font-size: 11px;
+      }
+      .caption {
+        position: absolute;
+        left: 96px;
+        bottom: 64px;
+        font-size: 30px;
+        font-weight: 700;
+        color: #1f6f4a;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="toolbar">
+      <div class="address">news.example.com/today</div>
+      <div class="action"><img src="../src/icons/icon-32.png" alt="" /><span class="badge">1</span></div>
+    </div>
+    <div class="page">
+      <h1>Today’s headlines</h1>
+      <p>
+        The page opened without a cookie consent banner in the way. No Cookie Banners found it as the page loaded and
+        dismissed it, so you never saw it.
+      </p>
+      <div class="placeholder">
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="popup">
+      <h2>Handled 1 cookie banner on this page</h2>
+      <ul>
+        <li>
+          <span class="outcome">clicked</span> Onetrust
+          <div class="url">https://news.example.com/today</div>
+        </li>
+      </ul>
+    </div>
+    <div class="caption">Cookie banners dismissed before you see them.</div>
+  </body>
+</html>

@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@004-publish-to-the-chrome-web-store-on-merge
 Tags: []
 Parent: 001-cookie-banners-never-show-up
 Blocked-By: []
