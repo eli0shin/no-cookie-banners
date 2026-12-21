@@ -42,5 +42,5 @@ Render the images again after changing `store/screenshot.html` or `store/promo-t
 
 ## Distribution
 
-- **Visibility:** to be decided by Eli (public or unlisted).
+- **Visibility:** Unlisted (map 001, D7): installable from its link, not shown in store search.
 - **Regions:** all.
