@@ -14,3 +14,7 @@ Build the Chrome (Manifest V3) extension on the approach `docs/research.md` reco
 - One command builds an unpacked-loadable directory and the store zip.
 - PR CI runs the project's checks and tests.
 - README says how to build and load it unpacked.
+
+## Resolution
+
+Merged PR #2 as eb6ac9e: MV3 extension on @duckduckgo/autoconsent 19.4.0 with bundled rules, per-page badge/popup record, `npm run build` (dist/unpacked + store zip), PR CI "Check, build and test". Permissions: scripting, storage, webNavigation, all http/https hosts. Version 0.1.0.

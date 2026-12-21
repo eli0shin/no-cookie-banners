@@ -2,8 +2,7 @@
 Assigned-To:
 Tags: []
 Parent: 001-cookie-banners-never-show-up
-Blocked-By:
-  - 003-build-the-cookie-banner-extension
+Blocked-By: []
 ---
 # Install unpacked in Eli's Chrome and check live sites
 
