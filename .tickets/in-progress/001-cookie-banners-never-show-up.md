@@ -40,6 +40,7 @@ Eli's own Chrome extension that gets every cookie consent banner out of his way 
 ## Not yet specified
 
 - Chrome Web Store visibility (public or unlisted) and listing text.
+- Whether rules-library bump PRs (D6) merge automatically when CI passes, or wait for Eli to merge.
 
 ## Out of scope
 

@@ -2,8 +2,7 @@
 Assigned-To:
 Tags: []
 Parent: 001-cookie-banners-never-show-up
-Blocked-By:
-  - 002-research-how-cookie-banner-extensions-find-banners-and-buttons
+Blocked-By: []
 ---
 # Build the cookie banner extension
 
