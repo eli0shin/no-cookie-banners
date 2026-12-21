@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>RCS consent wall</title>
+    <style>
+      .privacy-cp-wall {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like corriere.it</h1>
+    <div class="privacy-cp-wall">
+      <div class="privacy-cp-wall__wrapper_cmp">
+        <div id="wall-accedi"><a id="privacy-cp-wall-reject-and-subscribe" href="#">Rifiuta e abbonati</a></div>
+        <p>RCS Mediagroup S.p.a. si impegna quotidianamente a fornirti informazione di qualità.</p>
+        <footer>
+          <button id="privacy-cp-wall-accept" data-privacy-expression="acceptAll">Accetta e continua</button>
+          <button>Preferenze</button>
+        </footer>
+      </div>
+    </div>
+    <script>
+      const wall = document.querySelector('.privacy-cp-wall');
+      for (const control of wall.querySelectorAll('a, button')) {
+        control.addEventListener('click', (event) => {
+          event.preventDefault();
+          document.body.dataset.clicked = control.id || control.textContent;
+          if (control.id === 'privacy-cp-wall-accept') wall.remove();
+        });
+      }
+    </script>
+  </body>
+</html>

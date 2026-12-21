@@ -12,7 +12,7 @@ The rules are bundled into the extension and never downloaded at run time. They 
 
 ## What it handled
 
-The toolbar badge shows how many banners the extension handled on the page in the current tab. Hover over the icon for the rule behind each one, or click it for a list. Each entry says whether the banner was `clicked` away, `hidden`, or `failed` (found but not dismissed). A banner gone with no badge count was handled by something else, such as another extension.
+The toolbar badge shows how many banners the extension handled on the page in the current tab. Hover over the icon for the rule behind each one, or click it for a list. Each entry says whether the banner was `clicked` away, `hidden`, or `failed` (found but not dismissed). A banner gone with no badge count was handled by something else, such as another extension. Some sites reload the page after their banner is dismissed; the count then belongs to the page before the reload, so the reloaded page shows none.
 
 ## Build
 
@@ -52,7 +52,7 @@ The end-to-end tests serve the pages in `tests/e2e/fixtures/` from a local serve
 
 ## Adding a rule for a banner it misses
 
-Add a rule in autoconsent's [rule format](https://github.com/duckduckgo/autoconsent/blob/main/docs/rule-syntax.md) to `src/custom-rules.ts`. Limit it to its site with `runContext.urlPattern`. Then add a fixture page and an end-to-end test for it. Where the rule would help everyone, consider contributing it to autoconsent too.
+Add a rule in autoconsent's [rule format](https://github.com/duckduckgo/autoconsent/blob/main/docs/rule-syntax.md) to `src/custom-rules.ts`. Limit it to its site with `runContext.urlPattern`. Then add a fixture page and an end-to-end test for it; `serveFixtureAt` in `tests/e2e/fixtures.ts` serves the fixture at the site's own URL, so the rule's `urlPattern` matches. Where the rule would help everyone, consider contributing it to autoconsent too.
 
 ## Licence notices
 

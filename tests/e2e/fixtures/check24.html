@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>check24 banner</title>
+    <style>
+      .c24-cookie-consent-wrapper {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+      }
+      .c24-cookie-consent-notice {
+        margin: 80px auto;
+        max-width: 480px;
+        padding: 24px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like check24.de</h1>
+    <div class="c24-cookie-consent-wrapper">
+      <div class="c24-cookie-consent-notice">
+        <a href="#" class="c24-cookie-consent-functional">Nur notwendige Cookies</a>
+        <p>Mit dem Klick auf „geht klar” ermöglichen Sie uns Ihnen über Cookies ein verbessertes Nutzungserlebnis.</p>
+        <a href="#" class="c24-cookie-consent-button c24-cookie-consent-button-secondary">Anpassen</a>
+        <a href="#" class="c24-cookie-consent-button">Geht klar</a>
+      </div>
+    </div>
+    <script>
+      // Like check24.de, the banner is in the page before its script handles clicks on it: clicks in the
+      // first moments do nothing.
+      setTimeout(() => {
+        const wrapper = document.querySelector('.c24-cookie-consent-wrapper');
+        for (const link of wrapper.querySelectorAll('a')) {
+          link.addEventListener('click', (event) => {
+            event.preventDefault();
+            document.body.dataset.clicked = link.textContent;
+            if (link.textContent !== 'Anpassen') wrapper.style.display = 'none';
+          });
+        }
+      }, 1500);
+    </script>
+  </body>
+</html>

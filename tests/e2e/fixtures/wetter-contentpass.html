@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>wetter.com contentpass wall</title>
+    <style>
+      #cmp-wetter,
+      #cmp-content {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like wetter.com</h1>
+    <div id="cmp-wetter">
+      <div id="cmp-content">
+        <div class="cmp-info">
+          <div id="cmp-paywall">
+            <div id="cmp-consent">
+              <p>Mit Werbung weiterlesen …</p>
+              <button id="cmp-btn-accept" class="cmp-btn-main">Akzeptieren und weiter</button>
+            </div>
+            <div id="cmp-pay">
+              <p>… oder mit contentpass</p>
+              <button id="cmp-btn-signup" class="cmp-btn-main">Werbefrei für 3,99€ / Monat</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      for (const button of document.querySelectorAll('#cmp-paywall button')) {
+        button.addEventListener('click', () => {
+          document.body.dataset.clicked = button.id;
+          if (button.id === 'cmp-btn-accept') document.getElementById('cmp-wetter').remove();
+        });
+      }
+    </script>
+  </body>
+</html>

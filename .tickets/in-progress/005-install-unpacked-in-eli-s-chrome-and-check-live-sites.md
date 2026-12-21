@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@005-install-unpacked-in-eli-s-chrome-and-check-live-sites
 Tags: []
 Parent: 001-cookie-banners-never-show-up
 Blocked-By: []

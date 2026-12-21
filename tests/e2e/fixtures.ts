@@ -31,6 +31,18 @@ async function servePages(): Promise<{ server: Server; origin: string }> {
   return { server, origin: `http://localhost:${port}` };
 }
 
+/**
+ * Serves the fixture page `name` at `url`, a real site's address, for rules limited to that site by their
+ * urlPattern. Nothing reaches the network: other requests to the site get a 404.
+ */
+export async function serveFixtureAt(context: BrowserContext, url: string, name: string): Promise<void> {
+  await context.route(`${new URL(url).origin}/**`, (route) =>
+    route.request().url() === url
+      ? route.fulfill({ path: join(pagesDir, name), contentType: 'text/html; charset=utf-8' })
+      : route.fulfill({ status: 404 }),
+  );
+}
+
 export interface ExtensionView {
   /** The badge text and the shown page's record for the tab showing `url`. */
   tabState(url: string): Promise<{ badge: string; record: PageRecord | undefined }>;

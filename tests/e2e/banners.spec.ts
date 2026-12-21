@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures';
+import { expect, serveFixtureAt, test } from './fixtures';
 
 test('clicks a known consent platform banner away and counts it on the badge', async ({
   context,
@@ -101,3 +101,64 @@ test('records a banner handled in a frame on the frame’s page', async ({ conte
       },
     });
 });
+
+test('clicks again when a site drops the first click on its banner', async ({ context, extension }) => {
+  const url = 'https://www.check24.de/';
+  await serveFixtureAt(context, url, 'check24.html');
+  const page = await context.newPage();
+  await page.goto(url);
+
+  await expect(page.locator('.c24-cookie-consent-wrapper')).toBeHidden();
+  await expect(page.locator('body')).toHaveAttribute('data-clicked', 'Nur notwendige Cookies');
+  await expect
+    .poll(() => extension.tabState(url))
+    .toMatchObject({ badge: '1', record: { entries: [{ cmp: 'check24-retry', outcome: 'clicked' }] } });
+});
+
+const consentWalls = [
+  {
+    site: 'https://www.lemonde.fr/',
+    fixture: 'lemonde-wall.html',
+    wall: '.gdpr-lmd-wall',
+    cmp: 'lemonde-wall',
+    clicked: 'acceptAll',
+  },
+  {
+    site: 'https://www.corriere.it/',
+    fixture: 'rcs-wall.html',
+    wall: '.privacy-cp-wall',
+    cmp: 'rcs-privacy-wall',
+    clicked: 'privacy-cp-wall-accept',
+  },
+  {
+    site: 'https://www.gazzetta.it/',
+    fixture: 'rcs-wall.html',
+    wall: '.privacy-cp-wall',
+    cmp: 'rcs-privacy-wall',
+    clicked: 'privacy-cp-wall-accept',
+  },
+  {
+    site: 'https://www.wetter.com/',
+    fixture: 'wetter-contentpass.html',
+    wall: '#cmp-wetter',
+    cmp: 'wetter-contentpass',
+    clicked: 'cmp-btn-accept',
+  },
+];
+
+for (const { site, fixture, wall, cmp, clicked } of consentWalls) {
+  test(`accepts the consent wall on ${new URL(site).hostname}, whose other choice is to pay`, async ({
+    context,
+    extension,
+  }) => {
+    await serveFixtureAt(context, site, fixture);
+    const page = await context.newPage();
+    await page.goto(site);
+
+    await expect(page.locator(wall)).toHaveCount(0);
+    await expect(page.locator('body')).toHaveAttribute('data-clicked', clicked);
+    await expect
+      .poll(() => extension.tabState(site))
+      .toMatchObject({ badge: '1', record: { entries: [{ cmp, outcome: 'clicked' }] } });
+  });
+}
