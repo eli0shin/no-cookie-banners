@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" class="popin-gdpr-no-scroll">
+  <head>
+    <meta charset="utf-8" />
+    <title>Le Monde consent wall</title>
+    <style>
+      .gdpr-lmd-wall {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like lemonde.fr</h1>
+    <div class="gdpr-lmd-standard gdpr-lmd-wall">
+      <div class="gdpr-lmd-wall__wrapper">
+        <a class="gdpr-lmd-wall__refuse-link js-gdpr-deny-subscribe" data-gdpr-expression="denyAll" href="#"
+          >Reject all cookies</a
+        >
+        <p>Le Monde and its partners may use cookies and similar technologies during your visit to this site.</p>
+        <footer class="gdpr-lmd-wall__footer">
+          <button class="gdpr-lmd-button gdpr-lmd-button--main" data-gdpr-expression="acceptAll">Accept</button>
+          <a href="#" data-gdpr-action="settings">Cookie settings</a>
+        </footer>
+      </div>
+    </div>
+    <script>
+      const wall = document.querySelector('.gdpr-lmd-wall');
+      for (const control of wall.querySelectorAll('[data-gdpr-expression]')) {
+        control.addEventListener('click', (event) => {
+          event.preventDefault();
+          document.body.dataset.clicked = control.dataset.gdprExpression;
+          wall.remove();
+          document.documentElement.classList.remove('popin-gdpr-no-scroll');
+        });
+      }
+    </script>
+  </body>
+</html>
