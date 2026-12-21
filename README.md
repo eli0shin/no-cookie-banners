@@ -8,7 +8,7 @@ It is built on DuckDuckGo's [autoconsent](https://github.com/duckduckgo/autocons
 - **A heuristic for banners no rule knows** clicks reject if there is one, otherwise an acknowledge button ("OK", "Got it"), otherwise the only accept button.
 - **Cosmetic rules** hide banners that have nothing to click.
 
-The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published.
+The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published. Dependabot opens a PR for that every week.
 
 ## What it handled
 
@@ -28,7 +28,7 @@ This writes:
 - `dist/unpacked/`, the extension directory to load unpacked;
 - `dist/no-cookie-banners-<version>.zip`, the Chrome Web Store upload.
 
-The version comes from `package.json`.
+The version comes from `package.json`. Store releases set their own version (see below).
 
 ## Load it unpacked in Chrome
 
@@ -49,6 +49,23 @@ npm run test:e2e  # loads dist/unpacked in Chromium and visits banner fixture pa
 ```
 
 The end-to-end tests serve the pages in `tests/e2e/fixtures/` from a local server and check that each banner is dismissed and counted on the badge. CI runs all of these on every pull request to `main`.
+
+## Publishing to the Chrome Web Store
+
+`.github/workflows/publish.yml` publishes every merge to `main` that changes the extension's code, build or dependencies (`src/`, `scripts/`, `package.json`, `package-lock.json`). It runs the checks, builds the zip, uploads it to the store and submits it for review. The store publishes it automatically once it passes review. A version still waiting for review is cancelled and replaced by the newer one.
+
+Each release needs a higher version, so nobody bumps it by hand: the workflow takes major and minor from `package.json` and uses the number of commits on `main` as the last part, for example `0.1.42`. Bump major or minor in `package.json` only to mark a bigger change.
+
+To retry a failed publish, run the workflow from the Actions tab on `main`. It republishes `main`'s current commit, which fails if the store already took that version.
+
+The workflow signs in to Google with GitHub's OIDC token through Workload Identity Federation, so the repository holds no secrets. It reads these repository variables:
+
+- `CHROME_WEBSTORE_EXTENSION_ID`: the store item's ID.
+- `CHROME_WEBSTORE_PUBLISHER_ID`: the developer account's publisher ID.
+- `CHROME_WEBSTORE_SERVICE_ACCOUNT`: the service account linked to the publisher in the Developer Dashboard (**Account > Service account**). A publisher can link only one, so it is shared with Eli's other extensions: `mygolinks-chrome-publisher@mygolinks.iam.gserviceaccount.com`.
+- `CHROME_WEBSTORE_WORKLOAD_IDENTITY_PROVIDER`: the `no-cookie-banners` provider in the `github-actions` Workload Identity pool of Google Cloud project `mygolinks`. It accepts tokens from this repository only (repository ID `1505104034`), and that repository may impersonate the service account.
+
+The listing text, privacy answers and store images are in `store/` (see `store/listing.md`). The store keeps them itself; the workflow uploads only the code.
 
 ## Adding a rule for a banner it misses
 
