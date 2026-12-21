@@ -45,3 +45,7 @@ Eli's own Chrome extension that gets every cookie consent banner out of his way 
 ## Out of scope
 
 - Removing superagent (Eli decides that himself).
+
+## Resolution
+
+All executable children done (002-005). Research in docs/research.md; extension running unpacked in Eli's Chrome from ~/.local/share/no-cookie-banners/unpacked; live check in docs/live-check.md; store item gikgbjehamebeldamgcpeibdodaaemia (Unlisted), 0.1.15 submitted by CI from merge of PR #5 and in store review.
