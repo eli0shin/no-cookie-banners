@@ -59,5 +59,27 @@ test('starts a fresh record when the tab loads a new page', async ({ context, ex
 
   const url = `${origin}/no-banner.html`;
   await page.goto(url);
-  await expect.poll(() => extension.tabState(url)).toEqual({ badge: '', record: { entries: [] } });
+  await expect.poll(() => extension.tabState(url)).toMatchObject({ badge: '', record: { entries: [] } });
+});
+
+test('shows the record of a page restored by Back', async ({ context, extension, origin }) => {
+  const page = await context.newPage();
+  const bannerUrl = `${origin}/cookieyes.html`;
+  await page.goto(bannerUrl);
+  await expect.poll(async () => (await extension.tabState(bannerUrl)).badge).toBe('1');
+  await page.evaluate(() => Object.assign(window, { beforeBack: true }));
+
+  const plainUrl = `${origin}/no-banner.html`;
+  await page.goto(plainUrl);
+  await expect.poll(async () => (await extension.tabState(plainUrl)).badge).toBe('');
+
+  await page.goBack({ waitUntil: 'commit' });
+  // The page came back from the back/forward cache, so its content script didn't run again.
+  expect(await page.evaluate(() => 'beforeBack' in window)).toBe(true);
+  await expect
+    .poll(() => extension.tabState(bannerUrl))
+    .toMatchObject({
+      badge: '1',
+      record: { entries: [{ cmp: 'cookieyes', outcome: 'clicked', url: bannerUrl }] },
+    });
 });

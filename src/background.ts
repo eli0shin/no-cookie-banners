@@ -1,8 +1,17 @@
 import { evalSnippets, type BackgroundMessage, type EvalMessage } from '@duckduckgo/autoconsent';
 import { initResponse } from './init-response';
 import type { FromContent } from './messages';
-import { badgeText, badgeTitle, emptyRecord, entryFor, withEntry, type TabRecord } from './tab-record';
-import { readRecord, removeRecord, writeRecord } from './tab-store';
+import {
+  badgeText,
+  badgeTitle,
+  entryFor,
+  pageShown,
+  pageStarted,
+  shownPage,
+  withEntry,
+  type TabState,
+} from './tab-record';
+import { readTab, removeTab, writeTab } from './tab-store';
 
 type Sender = chrome.runtime.MessageSender;
 
@@ -38,31 +47,42 @@ async function evalSnippet(tabId: number, sender: Sender, message: EvalMessage):
   sendToFrame(tabId, sender, { type: 'evalResp', id: message.id, result });
 }
 
-async function showRecord(tabId: number, record: TabRecord): Promise<void> {
+async function showPage(tabId: number, tab: TabState): Promise<void> {
+  const page = shownPage(tab);
   await Promise.all([
-    chrome.action.setBadgeText({ tabId, text: badgeText(record) }),
-    chrome.action.setTitle({ tabId, title: badgeTitle(record) }),
+    chrome.action.setBadgeText({ tabId, text: badgeText(page) }),
+    chrome.action.setTitle({ tabId, title: badgeTitle(page) }),
   ]);
 }
 
-// Record updates for a tab run one at a time, so results from several frames don't overwrite each other.
+// Updates to a tab's state run one at a time, so results from several frames don't overwrite each other.
 const pendingUpdates = new Map<number, Promise<void>>();
 
-function updateRecord(tabId: number, change: (record: TabRecord) => TabRecord): void {
+function updateTab(tabId: number, change: (tab: TabState) => TabState): void {
   const previous = pendingUpdates.get(tabId) ?? Promise.resolve();
   const next = previous
     .then(async () => {
-      const record = change(await readRecord(tabId));
-      await writeRecord(tabId, record);
-      await showRecord(tabId, record);
+      const tab = change(await readTab(tabId));
+      await writeTab(tabId, tab);
+      // Chrome clears the badge whenever the tab shows another page, so redraw it on every update.
+      if (tab.shown !== undefined) await showPage(tabId, tab);
     })
     .catch(() => {
-      // The tab closed while the record was being updated.
+      // The tab closed while its state was being updated.
     });
   pendingUpdates.set(tabId, next);
   void next.finally(() => {
     if (pendingUpdates.get(tabId) === next) pendingUpdates.delete(tabId);
   });
+}
+
+/**
+ * The page a frame's message belongs to. A top frame is its own page. A subframe belongs to the
+ * page being prerendered if it is prerendering, else to the shown page; cached pages are frozen and send nothing.
+ */
+function pageOf(tab: TabState, sender: Sender, isTop: boolean): string | undefined {
+  if (isTop) return sender.documentId;
+  return sender.documentLifecycle === 'prerender' ? tab.prerendering : tab.shown;
 }
 
 void chrome.action.setBadgeBackgroundColor({ color: '#1f6f4a' });
@@ -72,24 +92,37 @@ chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
   if (tabId === undefined) return;
 
   switch (message.type) {
-    case 'init':
-      // A new page in the top frame starts a fresh record for the tab.
-      if (message.isTop) updateRecord(tabId, emptyRecord);
+    case 'init': {
+      const { documentId } = sender;
+      // A new page in the top frame starts a fresh record.
+      if (message.isTop && documentId) {
+        updateTab(tabId, (tab) => pageStarted(tab, documentId, sender.documentLifecycle === 'prerender'));
+      }
       sendToFrame(tabId, sender, initResponse(sender.url ?? message.url, message.isTop));
       break;
+    }
+    case 'pageShown': {
+      const { documentId } = sender;
+      if (message.isTop && documentId) updateTab(tabId, (tab) => pageShown(tab, documentId));
+      break;
+    }
     case 'eval':
       void evalSnippet(tabId, sender, message);
       break;
     default: {
       const entry = entryFor(message, Date.now());
-      if (entry) updateRecord(tabId, (record) => withEntry(record, entry));
+      if (!entry) break;
+      updateTab(tabId, (tab) => {
+        const documentId = pageOf(tab, sender, message.isTop);
+        return documentId ? withEntry(tab, documentId, entry) : tab;
+      });
     }
   }
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
-  // Remove the record after any update still in flight, so that update can't write it back.
+  // Remove the state after any update still in flight, so that update can't write it back.
   const previous = pendingUpdates.get(tabId) ?? Promise.resolve();
   pendingUpdates.delete(tabId);
-  void previous.then(() => removeRecord(tabId));
+  void previous.then(() => removeTab(tabId));
 });

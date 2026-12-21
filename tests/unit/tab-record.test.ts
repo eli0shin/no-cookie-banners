@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { badgeText, badgeTitle, emptyRecord, entryFor, handledCount, withEntry } from '../../src/tab-record';
+import {
+  MAX_PAGES,
+  badgeText,
+  badgeTitle,
+  emptyTab,
+  entryFor,
+  handledCount,
+  pageShown,
+  pageStarted,
+  shownPage,
+  withEntry,
+  type BannerEntry,
+  type PageRecord,
+} from '../../src/tab-record';
 
 const url = 'https://example.com/';
 
@@ -38,18 +51,63 @@ describe('entryFor', () => {
   });
 });
 
+const entry = (cmp: string, outcome: BannerEntry['outcome'] = 'clicked'): BannerEntry => ({
+  cmp,
+  outcome,
+  clicks: outcome === 'clicked' ? 1 : 0,
+  url,
+  at: 1,
+});
+const page = (...entries: BannerEntry[]): PageRecord => ({ documentId: 'doc', entries });
+
+describe('pages in a tab', () => {
+  it('starts a fresh record for each page the tab loads', () => {
+    let tab = pageStarted(emptyTab(), 'a', false);
+    tab = withEntry(tab, 'a', entry('onetrust'));
+    tab = pageStarted(tab, 'b', false);
+    expect(shownPage(tab)).toEqual({ documentId: 'b', entries: [] });
+  });
+
+  it('shows the kept record again when Back restores a page', () => {
+    let tab = withEntry(pageStarted(emptyTab(), 'a', false), 'a', entry('onetrust'));
+    tab = pageShown(pageStarted(tab, 'b', false), 'a');
+    expect(shownPage(tab).entries.map((e) => e.cmp)).toEqual(['onetrust']);
+  });
+
+  it('keeps the shown record while another page prerenders, and shows its record once it activates', () => {
+    let tab = withEntry(pageStarted(emptyTab(), 'a', false), 'a', entry('onetrust'));
+    tab = withEntry(pageStarted(tab, 'p', true), 'p', entry('cookieyes'));
+    expect(shownPage(tab).entries.map((e) => e.cmp)).toEqual(['onetrust']);
+    expect(tab.prerendering).toBe('p');
+
+    tab = pageShown(tab, 'p');
+    expect(shownPage(tab).entries.map((e) => e.cmp)).toEqual(['cookieyes']);
+    expect(tab.prerendering).toBeUndefined();
+  });
+
+  it('keeps at most MAX_PAGES records, always keeping the shown and prerendering pages', () => {
+    let tab = pageStarted(emptyTab(), 'first', false);
+    tab = pageStarted(tab, 'prerender', true);
+    for (let i = 0; i < MAX_PAGES + 5; i++) tab = pageStarted(tab, `p${i}`, false);
+    tab = pageShown(tab, 'first');
+    expect(tab.pages).toHaveLength(MAX_PAGES);
+    expect(tab.pages.map((p) => p.documentId)).toEqual(expect.arrayContaining(['first', 'prerender']));
+  });
+
+  it('drops entries for a page the tab no longer keeps', () => {
+    const tab = pageStarted(emptyTab(), 'a', false);
+    expect(withEntry(tab, 'gone', entry('x'))).toEqual(tab);
+  });
+});
+
 describe('badge', () => {
   it('is empty when nothing was handled', () => {
-    expect(badgeText(emptyRecord())).toBe('');
-    expect(badgeTitle(emptyRecord())).toBe('No Cookie Banners: no banner on this page');
+    expect(badgeText(page())).toBe('');
+    expect(badgeTitle(page())).toBe('No Cookie Banners: no banner on this page');
   });
 
   it('counts handled banners and lists every entry, failures included', () => {
-    const record = [
-      { cmp: 'onetrust', outcome: 'clicked' as const, clicks: 1, url, at: 1 },
-      { cmp: 'trustarc', outcome: 'failed' as const, clicks: 0, url, at: 2 },
-      { cmp: 'cosmetic', outcome: 'hidden' as const, clicks: 0, url, at: 3 },
-    ].reduce(withEntry, emptyRecord());
+    const record = page(entry('onetrust'), entry('trustarc', 'failed'), entry('cosmetic', 'hidden'));
 
     expect(handledCount(record)).toBe(2);
     expect(badgeText(record)).toBe('2');
@@ -59,7 +117,6 @@ describe('badge', () => {
   });
 
   it('shows no count when every banner found was missed', () => {
-    const record = withEntry(emptyRecord(), { cmp: 'x', outcome: 'failed', clicks: 0, url, at: 1 });
-    expect(badgeText(record)).toBe('');
+    expect(badgeText(page(entry('x', 'failed')))).toBe('');
   });
 });

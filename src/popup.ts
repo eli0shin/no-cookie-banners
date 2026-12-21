@@ -1,5 +1,5 @@
-import { handledCount, type BannerEntry } from './tab-record';
-import { readRecord } from './tab-store';
+import { handledCount, shownPage, type BannerEntry } from './tab-record';
+import { readTab } from './tab-store';
 
 function entryItem(entry: BannerEntry): HTMLLIElement {
   const item = document.createElement('li');
@@ -21,13 +21,19 @@ async function render(): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined) return;
 
-  const record = await readRecord(tab.id);
-  const count = handledCount(record);
+  // The extension can read the URL only of http and https pages, which are the pages it runs on.
+  if (!/^https?:/.test(tab.url ?? '')) {
+    summary.textContent = 'No Cookie Banners doesn’t run on this page';
+    return;
+  }
+
+  const page = shownPage(await readTab(tab.id));
+  const count = handledCount(page);
   summary.textContent =
-    record.entries.length === 0
+    page.entries.length === 0
       ? 'No cookie banner on this page'
       : `Handled ${count} cookie banner${count === 1 ? '' : 's'} on this page`;
-  list.replaceChildren(...record.entries.map(entryItem));
+  list.replaceChildren(...page.entries.map(entryItem));
 }
 
 void render();

@@ -5,7 +5,7 @@ import type { AddressInfo } from 'node:net';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test as base, chromium, type BrowserContext, type Worker } from '@playwright/test';
-import type { TabRecord } from '../../src/tab-record';
+import type { PageRecord, TabState } from '../../src/tab-record';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const extensionDir = join(here, '../../dist/unpacked');
@@ -32,8 +32,8 @@ async function servePages(): Promise<{ server: Server; origin: string }> {
 }
 
 export interface ExtensionView {
-  /** The badge text and per-tab record for the tab showing `url`. */
-  tabState(url: string): Promise<{ badge: string; record: TabRecord | undefined }>;
+  /** The badge text and the shown page's record for the tab showing `url`. */
+  tabState(url: string): Promise<{ badge: string; record: PageRecord | undefined }>;
 }
 
 export const test = base.extend<{ context: BrowserContext; extension: ExtensionView }, { origin: string }>({
@@ -53,6 +53,8 @@ export const test = base.extend<{ context: BrowserContext; extension: ExtensionV
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       args: [`--disable-extensions-except=${extensionDir}`, `--load-extension=${extensionDir}`],
+      // Playwright turns the back/forward cache off; Chrome users have it on, and the record must handle it.
+      ignoreDefaultArgs: ['--disable-back-forward-cache'],
     });
     await use(context);
     await context.close();
@@ -66,7 +68,8 @@ export const test = base.extend<{ context: BrowserContext; extension: ExtensionV
           const [tab] = await chrome.tabs.query({ url: pageUrl });
           if (tab?.id === undefined) throw new Error(`no tab shows ${pageUrl}`);
           const key = `tab-${tab.id}`;
-          const record = (await chrome.storage.session.get(key))[key] as TabRecord | undefined;
+          const state = (await chrome.storage.session.get(key))[key] as TabState | undefined;
+          const record = state?.pages.find((page) => page.documentId === state.shown);
           return { badge: await chrome.action.getBadgeText({ tabId: tab.id }), record };
         }, url),
     });
