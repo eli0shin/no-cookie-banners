@@ -204,9 +204,11 @@ jobs:
             exit 1
           fi
 
-          # Default publishing makes the version live as soon as it passes review.
+          # Default publishing makes the version live as soon as it passes review. Warnings don't block
+          # the submission: the store always warns about the extension's access to every site
+          # (BROAD_HOST_USAGE), which it needs in order to find banners on any page. The run lists them.
           PUBLISH="$(store --request POST --header "Content-Type: application/json" \
-            --data '{"publishType":"DEFAULT_PUBLISH","blockOnWarnings":true}' \
+            --data '{"publishType":"DEFAULT_PUBLISH","blockOnWarnings":false}' \
             "${API}/v2/${ITEM}:publish")"
           jq . <<< "$PUBLISH"
           jq -e --arg id "$CHROME_EXTENSION_ID" '.itemId == $id' <<< "$PUBLISH" > /dev/null
@@ -215,4 +217,5 @@ jobs:
             echo "### Chrome Web Store"
             echo "- Version: \`${VERSION}\`"
             echo "- Submission state: \`$(jq -r '.state // "submitted"' <<< "$PUBLISH")\`"
+            jq -r '.warningInfo.warnings[]? | "- Warning \(.reason): \(.description)"' <<< "$PUBLISH"
           } >> "$GITHUB_STEP_SUMMARY"
