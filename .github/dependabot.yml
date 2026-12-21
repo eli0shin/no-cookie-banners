@@ -1,5 +1,6 @@
 # Keeps the bundled cookie banner rules fresh: a weekly PR bumps @duckduckgo/autoconsent to its
-# latest release, PR CI tests it, and merging it publishes a new version to the Chrome Web Store.
+# latest release, PR CI tests it, and .github/workflows/merge-rules-bump.yml merges it once CI passes
+# and publishes the new version to the Chrome Web Store.
 version: 2
 updates:
   - package-ecosystem: npm

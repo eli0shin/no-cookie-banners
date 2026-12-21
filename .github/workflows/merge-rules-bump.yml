@@ -1,0 +1,76 @@
+name: Merge the rules bump
+
+# Dependabot's @duckduckgo/autoconsent bump PRs merge themselves once PR CI passes (map 001, D8),
+# and the merge publishes the fresh rules. A merge made with the workflow's token starts no other
+# workflows, so no push run of the publish workflow follows it: this one starts it instead.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: merge-rules-bump
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge and publish
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/npm_and_yarn/duckduckgo/autoconsent-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Merge the PR CI passed on
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          PR="$(gh pr list --head "$BRANCH" --state open --json number,author,headRefOid,isCrossRepository,files \
+            --jq '.[0] // empty')"
+          if [[ -z "$PR" ]]; then
+            echo "No open PR from $BRANCH; nothing to merge."
+            exit 0
+          fi
+          NUMBER="$(jq -r '.number' <<< "$PR")"
+
+          # Only Dependabot's own PR from this repository, changing only the dependency files.
+          if ! jq -e '.author.login == "app/dependabot" and (.isCrossRepository | not)' <<< "$PR" > /dev/null; then
+            echo "PR #$NUMBER is not Dependabot's own PR from this repository; leaving it." >&2
+            exit 1
+          fi
+          if ! jq -e '[.files[].path] - ["package.json", "package-lock.json"] == []' <<< "$PR" > /dev/null; then
+            echo "PR #$NUMBER changes files other than package.json and package-lock.json; leaving it." >&2
+            exit 1
+          fi
+          # A newer commit gets its own CI run, which merges it if it passes.
+          if [[ "$(jq -r '.headRefOid' <<< "$PR")" != "$TESTED_SHA" ]]; then
+            echo "PR #$NUMBER has moved past the commit CI tested; its own CI run will merge it."
+            exit 0
+          fi
+
+          gh pr merge "$NUMBER" --squash --delete-branch --match-head-commit "$TESTED_SHA"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
+          echo "Merged PR #$NUMBER" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the merged rules
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run publish.yml --ref main
+          echo "Started the publish workflow on main" >> "$GITHUB_STEP_SUMMARY"

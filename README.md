@@ -8,7 +8,7 @@ It is built on DuckDuckGo's [autoconsent](https://github.com/duckduckgo/autocons
 - **A heuristic for banners no rule knows** clicks reject if there is one, otherwise an acknowledge button ("OK", "Got it"), otherwise the only accept button.
 - **Cosmetic rules** hide banners that have nothing to click.
 
-The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published. Dependabot opens a PR for that every week.
+The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published. Dependabot opens a PR for that every week, and it merges itself once PR CI passes, which publishes the new rules (`.github/workflows/merge-rules-bump.yml`). Only Dependabot's own autoconsent bump, changing nothing but `package.json` and `package-lock.json`, is merged this way.
 
 ## What it handled
 
@@ -52,7 +52,7 @@ The end-to-end tests serve the pages in `tests/e2e/fixtures/` from a local serve
 
 ## Publishing to the Chrome Web Store
 
-`.github/workflows/publish.yml` publishes every merge to `main` that changes the extension's code, build or dependencies (`src/`, `scripts/`, `package.json`, `package-lock.json`). It runs the checks, builds the zip, uploads it to the store and submits it for review. The store publishes it automatically once it passes review. A version still waiting for review is cancelled and replaced by the newer one.
+`.github/workflows/publish.yml` publishes every merge to `main` that changes the extension's code, build or dependencies (`src/`, `scripts/`, `package.json`, `package-lock.json`). It runs the checks, builds the zip, uploads it to the store and submits it for review. The store publishes it automatically once it passes review. A version still waiting for review is cancelled and replaced by the newer one. A merge made by a workflow starts no push run, so `merge-rules-bump.yml` starts the publish workflow itself after it merges a rules bump.
 
 Each release needs a higher version, so nobody bumps it by hand: the workflow takes major and minor from `package.json` and uses the number of commits on `main` as the last part, for example `0.1.42`. Bump major or minor in `package.json` only to mark a bigger change.
 
