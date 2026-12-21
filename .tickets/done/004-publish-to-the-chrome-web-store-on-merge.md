@@ -17,3 +17,7 @@ Done when a merge to `main` runs the workflow and the store accepts the submissi
 Also implements map 001, D6: set up an automated PR that bumps the bundled rules library (for example Dependabot), so merging it publishes fresh rules.
 
 Also implements map 001, D8: the bot's rules-library bump PRs merge themselves once CI passes.
+
+## Resolution
+
+Merged PR #3 (15cb07b): publish.yml (WIF, version 0.1.<commit count>, publish on merge), Dependabot weekly autoconsent bump, merge-rules-bump.yml auto-merges those bumps and dispatches publish (D8), store/ listing, PRIVACY.md. Store item gikgbjehamebeldamgcpeibdodaaemia, Unlisted (D7). Its first run failed at :publish on BROAD_HOST_USAGE with blockOnWarnings true; PR #5 (413f863) set it false. Publish run 50735343063 uploaded 0.1.15 and the store accepted the submission (now in review).
