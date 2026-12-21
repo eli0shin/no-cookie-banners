@@ -159,7 +159,19 @@ jobs:
           STATUS="$(store "${API}/v2/${ITEM}:fetchStatus")"
           jq . <<< "$STATUS"
 
-          # A version still in review blocks a new upload. The newer version replaces it.
+          # A retry of a run whose submission the store already took has nothing left to do.
+          SUBMITTED_VERSION="$(jq -r '.submittedItemRevisionStatus.distributionChannels[0].crxVersion // empty' <<< "$STATUS")"
+          PUBLISHED_VERSION="$(jq -r '.publishedItemRevisionStatus.distributionChannels[0].crxVersion // empty' <<< "$STATUS")"
+          if [[ "$SUBMITTED_VERSION" == "$VERSION" || "$PUBLISHED_VERSION" == "$VERSION" ]]; then
+            echo "The store already has version ${VERSION}; nothing to submit."
+            {
+              echo "### Chrome Web Store"
+              echo "- Version \`${VERSION}\` was already submitted; nothing to do."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # An older version still in review blocks a new upload. The newer version replaces it.
           if [[ "$(jq -r '.submittedItemRevisionStatus.state // empty' <<< "$STATUS")" == "PENDING_REVIEW" ]]; then
             echo "Cancelling the submission still in review, which this version replaces."
             store --request POST "${API}/v2/${ITEM}:cancelSubmission" > /dev/null
