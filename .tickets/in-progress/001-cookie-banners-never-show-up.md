@@ -36,10 +36,10 @@ Eli's own Chrome extension that gets every cookie consent banner out of his way 
 - D4 (Eli): CI publishes to the Chrome Web Store when PRs merge to `main`, through Eli's Chrome developer account, like my-go-links (`~/code/my-go-links/.github/workflows/publish-browser-extensions.yml`).
 - D5: repo is `github.com/eli0shin/no-cookie-banners`, landing branch `main`. Public (Eli, Chief chat 2026-12-20): "No cookie banner should be a public repo so that the CLI is that the CI time is free on GitHub Actions and there's no reason for it to be private."
 - D6 (orchestrator, from research PR #1 under Eli's setup authority): rules ship bundled in releases, never fetched at run time, because Chrome Web Store MV3 policy forbids running remotely fetched logic. Freshness comes from an automated PR (for example Dependabot) that bumps the rules library; merging it publishes per D4.
+- D7 (Eli, answer to q1, 2026-12-20): Chrome Web Store visibility: "unlisted".
 
 ## Not yet specified
 
-- Chrome Web Store visibility (public or unlisted) and listing text.
 - Whether rules-library bump PRs (D6) merge automatically when CI passes, or wait for Eli to merge.
 
 ## Out of scope
