@@ -15,3 +15,5 @@ Set up whatever this needs and Eli authorized: the store item in his developer d
 Done when a merge to `main` runs the workflow and the store accepts the submission.
 
 Also implements map 001, D6: set up an automated PR that bumps the bundled rules library (for example Dependabot), so merging it publishes fresh rules.
+
+Also implements map 001, D8: the bot's rules-library bump PRs merge themselves once CI passes.
