@@ -1,0 +1,39 @@
+{
+  "name": "no-cookie-banners",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Chrome extension that gets cookie consent banners out of the way automatically, built on DuckDuckGo autoconsent.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format:check": "prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+  },
+  "dependencies": {
+    "@duckduckgo/autoconsent": "19.4.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

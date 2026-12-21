@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@003-build-the-cookie-banner-extension
 Tags: []
 Parent: 001-cookie-banners-never-show-up
 Blocked-By: []

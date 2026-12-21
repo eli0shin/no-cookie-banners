@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Banner no rule knows</title>
+    <style>
+      #site-banner {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 24px;
+        background: #eee;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site with a home-made cookie banner</h1>
+    <!-- No autoconsent rule matches this; the tier2 heuristic clicks its only button. -->
+    <div id="site-banner">
+      <p>We use cookies to improve your experience on our website.</p>
+      <button id="site-banner-accept">Accept all cookies</button>
+    </div>
+    <script>
+      document.getElementById('site-banner-accept').addEventListener('click', () => {
+        document.body.dataset.clicked = 'accept';
+        document.getElementById('site-banner').remove();
+      });
+    </script>
+  </body>
+</html>
