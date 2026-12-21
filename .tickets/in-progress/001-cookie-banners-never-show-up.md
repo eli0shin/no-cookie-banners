@@ -19,3 +19,27 @@ Eli's own Chrome extension that gets every cookie consent banner out of his way 
 - Testing: "Start by installing it, use computer use so that you can do a local install of it in developer modes that we can test it out. Go to some pages that have cookie consent banners on them and see that they click, that they don't show up, that it clicks them automatically".
 - Setup and publishing: "You got full free. Reign here" — "set up everything that you need to get it going and to get it auto-publishing when I merge PRs in and stuff like that. I don't care".
 - Goal: "I want to be able to remove this fucking dumbass super agent extension, but not have to deal with cookie banners."
+
+## Rules every worker follows
+
+- No load or stress tests on Eli's machine, including forcing CPU saturation to reproduce a flake.
+- Write to anyone as Eli (Slack, email or any other message) only with his specific authority for that message.
+- Ask (through the orchestrator) before an irreversible step, anything that reaches other people, or new work, unless Eli authorized that specific step. Authorized: setting up everything needed to build the extension and auto-publish it to the Chrome Web Store when PRs merge; pushing commits to this repo; using computer use to load the extension unpacked in developer mode in Eli's Chrome and test it on real sites.
+- Removing the superagent extension from Eli's Chrome is Eli's call: never remove it. Leave it as it is.
+- Which consent button gets clicked doesn't matter (D1). The goal is that Eli never sees the banner.
+
+## Decisions so far
+
+- D1 (Eli): any button that makes the banner go away is fine; pick whatever is easiest and most reliable. "I just don't want to see the banners".
+- D2 (Eli): research first. Survey existing extensions and how they find cookie banners and their buttons, then build on the best approach found.
+- D3 (Eli): test by loading it unpacked in developer mode in Eli's own Chrome, using computer use, and visiting real pages with cookie banners (Bamboo Lab Maker World, makerworld.com, included). Check the banners get handled automatically and don't show.
+- D4 (Eli): CI publishes to the Chrome Web Store when PRs merge to `main`, through Eli's Chrome developer account, like my-go-links (`~/code/my-go-links/.github/workflows/publish-browser-extensions.yml`).
+- D5 (orchestrator, under Eli's "full free" setup authority): repo is `github.com/eli0shin/no-cookie-banners`, private, landing branch `main`.
+
+## Not yet specified
+
+- Chrome Web Store visibility (public or unlisted) and listing text.
+
+## Out of scope
+
+- Removing superagent (Eli decides that himself).
