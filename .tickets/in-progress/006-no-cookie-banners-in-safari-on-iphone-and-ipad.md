@@ -54,6 +54,7 @@ Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
 - A new App Store Connect API key for this app, with the App Manager role.
 - Secrets in this repo: that key, the profiles and the Apple Distribution certificate Horde and Hordex use, in an environment only `main` can use, which strangers' pull requests can't read.
 - A read-only deploy key for `eli0shin/xcode-sdk`.
+- Secret names 008's workflow reads, still to set in `signed-release`: `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_PROVISIONING_PROFILE_APP_BASE64`, `APP_STORE_PROVISIONING_PROFILE_EXTENSION_BASE64`. 008's PR must not merge before they and the app record with its tester group exist.
 - Nothing goes to the App Store or to anyone but Eli.
 
 ## Not yet specified
