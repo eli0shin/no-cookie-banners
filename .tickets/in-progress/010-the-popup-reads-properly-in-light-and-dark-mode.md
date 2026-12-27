@@ -32,6 +32,15 @@ Eli, quoted above: the title gets fixed, in Safari and in Chrome. Map 006 had le
 
 Eli, Chief of Staff chat, 2026-12-27: "the width is not a problem on the duo. the text is". The popup keeps its 320px width; the text is what gets fixed.
 
+### D3. Reproduce it before changing anything
+
+Eli, Chief of Staff chat, 2026-12-27, with two screenshots of the popup on his open Duo in dark mode: "or maybe there is no issue?" The Chief reads them as a small popover with no title of Safari's own and readable dark text on white, so the unreadable title doesn't happen with the phone open. It was last seen in the iPhone Duo simulator, closed.
+
+- Reproduce it with the Duo closed, on the popup as it is on `main`, before changing anything, and show Eli what was found, with a screenshot.
+- If it's real, D1 stands. If it can't be reproduced, say so and don't change the popup.
+
+Screenshots: `/Users/elioshinsky/.local/state/herdr-core/default/files/t2y5/IMG_0118.png` and `IMG_0119.png` beside it.
+
 ## Not yet specified
 
 ## Out of scope
