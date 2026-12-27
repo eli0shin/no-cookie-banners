@@ -93,7 +93,7 @@ The listing text, privacy answers and store images are in `store/` (see `store/l
 
 Pull requests that change the app run the first two. Forks' and Dependabot's get no secrets, so they run only the first; the app around a rules bump is first built after it merges.
 
-- **The same commit again:** TestFlight's builds expire after 90 days. To put `main` up again, start the workflow on `main`, from the Actions tab or with `POST /repos/eli0shin/no-cookie-banners/actions/workflows/ios.yml/dispatches` and `{"ref": "main"}`. It takes no inputs and needs nothing left from earlier runs. Eli's homelab does this once a month.
+- **The same commit again:** TestFlight's builds expire after 90 days. To put `main` up again, start the workflow on `main`, from the Actions tab or with `POST /repos/eli0shin/no-cookie-banners/actions/workflows/ios.yml/dispatches` and `{"ref": "main"}`, which takes a token with this repository's **Actions** permission, read and write. It takes no inputs and needs nothing left from earlier runs. Eli's homelab does this once a month.
 - **Build number:** the commit's time in UTC, then `.1`, `.2` and so on when that commit is built again. Once a newer commit's build is up, re-running an older commit's run fails.
 - **Apple's files:** the build needs parts of Xcode from the private `eli0shin/xcode-sdk`, read with the `XCODE_SDK_DEPLOY_KEY` repository secret, a read-only deploy key. This repository is public, so nothing from there may reach a cache, an artifact or a log. The built app has pieces of it linked in, so it goes from one job to the next encrypted (`ios/scripts/sealed-app.py`).
 - **A new Xcode:** put its files in `eli0shin/xcode-sdk`, then set `XCODE_SDK`, `SWIFT` and the XcodeGen cache's key in `ios.yml`.
