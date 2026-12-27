@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>wetter.com contentpass wall, with generated class names</title>
+    <style>
+      .XI00jq_wrapper {
+        position: fixed;
+        inset: 0;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like wetter.com</h1>
+    <div id="wall" class="XI00jq_wrapper" role="dialog" data-programmatic-component="overlay" aria-label="Overlay">
+      <div class="_4g3_eG_column">
+        <div>Mit Werbung weiterlesen ...</div>
+        <button class="-ifz3a_button _4g3_eG_buttonCmp">Akzeptieren und weiter</button>
+      </div>
+      <div class="_4g3_eG_column">
+        <div>... oder mit contentpass</div>
+        <button class="-ifz3a_button _4g3_eG_buttonCmp">Werbefrei für 3,99€ / Monat</button>
+      </div>
+    </div>
+    <script>
+      for (const button of document.querySelectorAll('#wall button')) {
+        button.addEventListener('click', () => {
+          document.body.dataset.clicked = button.textContent;
+          document.getElementById('wall').remove();
+        });
+      }
+    </script>
+  </body>
+</html>

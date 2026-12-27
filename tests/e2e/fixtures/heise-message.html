@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>heise consent message</title>
+  </head>
+  <body>
+    <p>Mit Werbung weiterlesen, oder ohne Tracking im Pur-Abo.</p>
+    <template id="choices">
+      <button class="message-component sp_choice_type_11" title="Agree">Agree</button>
+      <!-- Opens the settings panel, which has no way to refuse advertising. -->
+      <button class="message-component sp_choice_type_12" title="Settings">Settings</button>
+    </template>
+    <script>
+      // The buttons come after the page has loaded, as on the real site.
+      setTimeout(() => {
+        document.body.append(document.getElementById('choices').content);
+        document.querySelector('.sp_choice_type_11').addEventListener('click', () => parent.postMessage('agree', '*'));
+        document.querySelector('.sp_choice_type_12').addEventListener('click', () => {
+          document.body.textContent = 'Settings: agree to selected, or subscribe to Pur';
+        });
+      }, 1500);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de" class="sp-message-open">
+  <head>
+    <meta charset="utf-8" />
+    <title>heise online</title>
+    <style>
+      #sp_message_container_1 {
+        position: fixed;
+        inset: 0;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like heise.de</h1>
+    <div id="sp_message_container_1">
+      <iframe src="https://cmp.heise.de/index.html?message_id=1" title="SP Consent Message"></iframe>
+    </div>
+    <script>
+      window.addEventListener('message', (event) => {
+        document.body.dataset.clicked = event.data;
+        document.getElementById('sp_message_container_1').remove();
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Verge privacy notice</title>
+    <style>
+      aside {
+        position: fixed;
+        inset: auto 0 0;
+        background: #111;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like theverge.com</h1>
+    <aside role="dialog" aria-modal="false" aria-labelledby="pmc-privacy-banner-heading">
+      <button type="button" aria-label="Dismiss privacy notice"></button>
+      <p id="pmc-privacy-banner-heading">Terms of Use/Your Privacy Rights</p>
+      <p>By continuing to use our services, you agree to the PMC Terms of Use. PMC uses cookies.</p>
+    </aside>
+    <script>
+      // The notice is in the page before its script handles clicks.
+      setTimeout(() => {
+        document.querySelector('aside button').addEventListener('click', () => {
+          document.body.dataset.clicked = 'dismiss';
+          document.querySelector('aside').remove();
+        });
+      }, 1500);
+    </script>
+  </body>
+</html>

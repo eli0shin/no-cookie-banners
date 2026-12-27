@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <title>IKEA consent banner</title>
+  </head>
+  <body>
+    <h1>A site like ikea.com</h1>
+    <ikea-cookie-consent lang="de-DE" open></ikea-cookie-consent>
+    <script>
+      const host = document.querySelector('ikea-cookie-consent');
+      host.attachShadow({ mode: 'open' }).innerHTML = `
+        <section id="consent-banner" style="position: fixed; inset: auto 0 0; background: #fff">
+          <h2>Hej! Du hast die Kontrolle über deine Informationen und Daten</h2>
+          <ccm-button id="consent-banner-accept-all" data-action="acceptAll">Alle Cookies akzeptieren</ccm-button>
+          <ccm-button id="consent-banner-reject-optional" data-action="rejectOptional">Optionale Cookies ablehnen</ccm-button>
+          <ccm-button id="consent-banner-manage-choices" data-action="manageChoices">Einstellungen</ccm-button>
+        </section>`;
+      host.shadowRoot.addEventListener('click', (event) => {
+        const action = event.target.closest('[data-action]')?.dataset.action;
+        if (!action) return;
+        document.body.dataset.clicked = action;
+        host.remove();
+      });
+    </script>
+  </body>
+</html>

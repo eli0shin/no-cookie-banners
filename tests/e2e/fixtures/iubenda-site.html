@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>iubenda's web component banner</title>
+  </head>
+  <body>
+    <h1>A site like iubenda.com</h1>
+    <tb-banner-wrapper></tb-banner-wrapper>
+    <script>
+      const shadow = (host, html) => {
+        host.attachShadow({ mode: 'open' }).innerHTML = html;
+        return host.shadowRoot;
+      };
+      const host = document.querySelector('tb-banner-wrapper');
+      const banner = shadow(
+        host,
+        `<div role="alertdialog" style="position: fixed; inset: 0; background: #fff">
+          <p>We and selected third parties use cookies or similar technologies.</p>
+          <p id="press-again"></p>
+          <tb-banner-footer></tb-banner-footer>
+        </div>`,
+      );
+      const footer = shadow(
+        banner.querySelector('tb-banner-footer'),
+        `<tb-action-button class="tb-footer-button" tb-label="Reject"></tb-action-button>
+         <tb-action-button class="tb-footer-button" tb-label="Accept"></tb-action-button>`,
+      );
+      for (const action of footer.querySelectorAll('tb-action-button')) {
+        const label = action.getAttribute('tb-label');
+        let presses = 0;
+        // The banner asks to press the button again before it goes.
+        shadow(action, `<button class="action-button">${label}</button>`)
+          .querySelector('button')
+          .addEventListener('click', () => {
+            presses += 1;
+            banner.getElementById('press-again').textContent = `Press again to continue ${presses}/2`;
+            if (presses < 3) return;
+            document.body.dataset.clicked = label;
+            host.remove();
+          });
+      }
+    </script>
+  </body>
+</html>
