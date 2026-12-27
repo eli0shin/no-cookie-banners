@@ -8,7 +8,7 @@ It is built on DuckDuckGo's [autoconsent](https://github.com/duckduckgo/autocons
 - **A heuristic for banners no rule knows** clicks reject if there is one, otherwise an acknowledge button ("OK", "Got it"), otherwise the only accept button.
 - **Cosmetic rules** hide banners that have nothing to click.
 
-The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published. Dependabot opens a PR for that every week, and it merges itself once PR CI passes, which publishes the new rules (`.github/workflows/merge-rules-bump.yml`). Only Dependabot's own autoconsent bump, changing nothing but `package.json` and `package-lock.json`, is merged this way.
+The rules are bundled into the extension and never downloaded at run time. They get fresher when the `@duckduckgo/autoconsent` version in `package.json` is bumped and a new version is published. Dependabot opens a PR for that every week, and it merges itself once PR CI passes, which publishes the new rules to the Chrome Web Store and TestFlight (`.github/workflows/merge-rules-bump.yml`). Only Dependabot's own autoconsent bump, changing nothing but `package.json` and `package-lock.json`, is merged this way.
 
 ## What it handled
 
@@ -49,7 +49,7 @@ Requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew inst
 npm run ios:project   # builds the extension, then writes ios/NoCookieBanners.xcodeproj
 ```
 
-Open the project in Xcode and run it in a simulator, then follow the steps in the app. The project isn't committed: change `ios/project.yml` instead, and run `npm run ios:project` again after changing the extension.
+Open the project in Xcode and run it in a simulator, then follow the steps in the app. Merges to `main` reach TestFlight without a Mac (see [Releasing to TestFlight](#releasing-to-testflight)). The project isn't committed: change `ios/project.yml` instead, and run `npm run ios:project` again after changing the extension.
 
 Safari differs from Chrome in one thing the extension uses: it looks frames up by tab and frame id, not by document id (`src/page-of-frame.ts`). The end-to-end tests run in Chromium only, so check a change to `src/background.ts` or `src/content.ts` in a simulator too.
 
@@ -82,6 +82,27 @@ The workflow signs in to Google with GitHub's OIDC token through Workload Identi
 - `CHROME_WEBSTORE_WORKLOAD_IDENTITY_PROVIDER`: the `no-cookie-banners` provider in the `github-actions` Workload Identity pool of Google Cloud project `mygolinks`. It accepts tokens from this repository only (repository ID `1505104034`), and that repository may impersonate the service account.
 
 The listing text, privacy answers and store images are in `store/` (see `store/listing.md`). The store keeps them itself; the workflow uploads only the code.
+
+## Releasing to TestFlight
+
+`.github/workflows/ios.yml` puts every merge to `main` that changes the app or the extension it carries (`src/`, `scripts/`, `package.json`, `package-lock.json`, `ios/`) on TestFlight, for the internal testers only. It runs on Linux, with no Mac involved, and passes only once the testers have the build. A merge made by a workflow starts no push run, so `merge-rules-bump.yml` starts it after a rules bump, as it does the Chrome publish.
+
+1. **Build the extension**, with the version the Chrome Web Store gets for the same commit, for example `0.1.42`.
+2. **Build the app** around it with [xtool](https://github.com/eli0shin/xtool) (`ios/scripts/linux-build.sh`), and check that it holds exactly the files in `dist/unpacked`.
+3. **Sign and put on TestFlight**: `ios/scripts/sign-ipa.py` signs it, and `ios/scripts/testflight-upload.py` uploads it and waits for Apple.
+
+Pull requests that change the app run the first two. Forks' and Dependabot's get no secrets, so they run only the first; the app around a rules bump is first built after it merges.
+
+- **The same commit again:** TestFlight's builds expire after 90 days. To put `main` up again, start the workflow on `main`, from the Actions tab or with `POST /repos/eli0shin/no-cookie-banners/actions/workflows/ios.yml/dispatches` and `{"ref": "main"}`. It takes no inputs and needs nothing left from earlier runs. Eli's homelab does this once a month.
+- **Build number:** the commit's time in UTC, then `.1`, `.2` and so on when that commit is built again. Once a newer commit's build is up, re-running an older commit's run fails.
+- **Apple's files:** the build needs parts of Xcode from the private `eli0shin/xcode-sdk`, read with the `XCODE_SDK_DEPLOY_KEY` repository secret, a read-only deploy key. This repository is public, so nothing from there may reach a cache, an artifact or a log. The built app has pieces of it linked in, so it goes from one job to the next encrypted (`ios/scripts/sealed-app.py`).
+- **A new Xcode:** put its files in `eli0shin/xcode-sdk`, then set `XCODE_SDK`, `SWIFT` and the XcodeGen cache's key in `ios.yml`.
+- **Signing secrets** are in the `signed-release` environment, which only `main` can use:
+  - `APPLE_TEAM_ID`, `APPLE_DISTRIBUTION_CERTIFICATE_BASE64` and `APPLE_DISTRIBUTION_CERTIFICATE_PASSWORD`;
+  - `APP_STORE_PROVISIONING_PROFILE_APP_BASE64` and `APP_STORE_PROVISIONING_PROFILE_EXTENSION_BASE64`, an App Store profile for each bundle ID;
+  - `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID` and `APP_STORE_CONNECT_API_KEY_P8`, the key that uploads.
+
+  The run fails when the certificate, a profile or the key has expired or doesn't match.
 
 ## Adding a rule for a banner it misses
 
