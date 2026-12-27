@@ -28,6 +28,10 @@ The No Cookie Banners popup, its title included, reads properly in light and dar
 
 Eli, quoted above: the title gets fixed, in Safari and in Chrome. Map 006 had left it because the fix also changes Chrome's popup.
 
+### D2. The width stays as it is
+
+Eli, Chief of Staff chat, 2026-12-27: "the width is not a problem on the duo. the text is". The popup keeps its 320px width; the text is what gets fixed.
+
 ## Not yet specified
 
 ## Out of scope
