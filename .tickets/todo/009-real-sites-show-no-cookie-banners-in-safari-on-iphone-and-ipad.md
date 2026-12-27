@@ -1,0 +1,14 @@
+---
+Assigned-To:
+Tags: []
+Parent: 006-no-cookie-banners-in-safari-on-iphone-and-ipad
+Blocked-By:
+  - 007-no-cookie-banners-runs-in-safari-on-iphone-and-ipad
+---
+# Real sites show no cookie banners in Safari on iPhone and iPad
+
+Implements map 006, D1. Read the parent, including Rules every worker follows.
+
+Phones often get a different page, and a different banner, than a desktop does. Check the merged app in Safari on an iPhone Duo and an iPad mini simulator against the sites in `docs/live-check.md`, plus other popular sites that show a consent banner on a phone. Fix what the extension misses, as ticket 005 did for Chrome, with a test for each fix.
+
+Done when every banner that showed is gone on both, the fixes are merged, and `docs/live-check.md` has the Safari results. List sites that couldn't be checked, and why.
