@@ -24,3 +24,5 @@ Facts that matter here:
 - A merge made with the workflow's token starts no push run, which is why `merge-rules-bump.yml` starts the Chrome publish itself.
 
 Done when a merge to `main` has put a build on TestFlight that App Store Connect calls valid, a started-by-hand run has put up the same commit again, and the README covers it. Write in this ticket exactly what the monthly job must call: the workflow, the ref, any inputs, and the permissions its token needs.
+
+MyGoLinks is trying a Safari web extension on Linux at the same time: ticket 042 in `~/.local/state/tickets/my-go-links` will say what it took. The monthly job is ticket 220 in `~/.local/state/tickets/proxmox-config`; it needs what this ticket writes down.
