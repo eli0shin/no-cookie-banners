@@ -4,6 +4,22 @@
     <meta charset="utf-8" />
     <title>No Cookie Banners</title>
     <style>
+      :root {
+        /* Safari draws the popup's title in the system's light or dark text color, over this page's background. */
+        color-scheme: light dark;
+        --text: #1b1b1b;
+        --muted: #666;
+        --line: #e4e4e4;
+        --failed: #b3261e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --text: #ececec;
+          --muted: #a8a8a8;
+          --line: #4a4a4a;
+          --failed: #ff8a80;
+        }
+      }
       body {
         font:
           13px system-ui,
@@ -11,7 +27,7 @@
         margin: 0;
         padding: 12px;
         width: 320px;
-        color: #1b1b1b;
+        color: var(--text);
       }
       h1 {
         font-size: 14px;
@@ -23,17 +39,17 @@
         padding: 0;
       }
       li {
-        border-top: 1px solid #e4e4e4;
+        border-top: 1px solid var(--line);
         padding: 6px 0;
       }
       .outcome {
         font-weight: 600;
       }
       .outcome.failed {
-        color: #b3261e;
+        color: var(--failed);
       }
       .url {
-        color: #666;
+        color: var(--muted);
         font-size: 11px;
         overflow-wrap: anywhere;
       }
