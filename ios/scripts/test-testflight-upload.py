@@ -175,9 +175,11 @@ class TestFlightUpload(unittest.TestCase):
         self.assertIn("MISSING_EXPORT_COMPLIANCE", result.stderr)
 
     def test_a_build_no_tester_group_gets_fails(self):
-        result = self.upload(Fake(testing=["READY_FOR_BETA_TESTING"]), patience="0")
+        # Already processed, so that the one look it takes is at what the testers have.
+        fake = Fake(states=[{"state": "COMPLETE"}], testing=["READY_FOR_BETA_TESTING"])
+        result = self.upload(fake, patience="0")
         self.assertEqual(result.returncode, 1)
-        self.assertIn("internal testers don't have the build", result.stderr)
+        self.assertIn("internal testers don't have the build after 0 minutes (READY_FOR_BETA_TESTING)", result.stderr)
 
     def test_a_rejected_build_fails_with_apples_reason(self):
         errors = [{"code": "90035", "description": "Invalid Signature."}]
