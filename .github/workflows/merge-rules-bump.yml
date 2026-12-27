@@ -2,7 +2,7 @@ name: Merge the rules bump
 
 # Dependabot's @duckduckgo/autoconsent bump PRs merge themselves once PR CI passes (map 001, D8),
 # and the merge publishes the fresh rules. A merge made with the workflow's token starts no other
-# workflows, so no push run of the publish workflow follows it: this one starts it instead.
+# workflows, so no push run of the publish and TestFlight workflows follows it: this one starts them.
 on:
   workflow_run:
     workflows: [CI]
@@ -74,3 +74,14 @@ jobs:
           set -euo pipefail
           gh workflow run publish.yml --ref main
           echo "Started the publish workflow on main" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Put the merged rules on TestFlight
+        # Also when the Chrome publish didn't start.
+        if: ${{ !cancelled() && steps.merge.outputs.merged == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run ios.yml --ref main
+          echo "Started the TestFlight workflow on main" >> "$GITHUB_STEP_SUMMARY"
