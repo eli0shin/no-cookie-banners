@@ -7,7 +7,7 @@ Blocked-By: []
 
 Implements map 010, D1, D2 and D3. Read the parent, including Rules every worker follows.
 
-First, before any change: reproduce the unreadable title with the iPhone Duo closed (D3), and send the orchestrator the finding with a screenshot's path. Change the popup only if it's real.
+The title is unreadable on Eli's own phone with it closed; his screenshots are in D3.
 
 In dark mode on iPhone, Safari's title above the popup is white on white, so it can't be read. Eli has seen it on his iPhone Duo, says the popup looks bad with the phone open too, and thinks Chrome has the same problem.
 
