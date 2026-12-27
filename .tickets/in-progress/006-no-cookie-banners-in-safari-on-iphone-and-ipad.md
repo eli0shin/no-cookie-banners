@@ -64,3 +64,4 @@ Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
 - Safari on the Mac.
 
 - Told to Eli 2026-12-27, his to decide: in dark mode on iPhone, Safari's title above the popup is white on white. Fixing it would also change Chrome's popup.
+- The monthly job is live and its GitHub token can reach this repo (MyGoLinks orchestrator, t40k, 2026-12-27). Once 008's workflow has put a build on TestFlight, send t40k its file name, ref and inputs so this app is added.
