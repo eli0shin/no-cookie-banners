@@ -57,6 +57,10 @@ Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
 - Secret names 008's workflow reads, still to set in `signed-release`: `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_PROVISIONING_PROFILE_APP_BASE64`, `APP_STORE_PROVISIONING_PROFILE_EXTENSION_BASE64`. 008's PR must not merge before they and the app record with its tester group exist.
 - Nothing goes to the App Store or to anyone but Eli.
 
+### D6. NU.nl stays a known exception
+
+Eli (answer to q2, 2026-12-27): "A", leave it as a known exception. Its consent page, and probably those of DPG Media's other sites, seems to accept only a real tap. The extension doesn't try to get around it.
+
 ## Not yet specified
 
 ## Out of scope
