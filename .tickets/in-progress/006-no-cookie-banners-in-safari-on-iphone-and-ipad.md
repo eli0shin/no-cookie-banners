@@ -45,9 +45,18 @@ The Chief reports it as Eli's decision: Apple releases don't use GitHub's macOS 
 - Bundle IDs `com.eli0shin.no-cookie-banners` and `com.eli0shin.no-cookie-banners.extension`, after Hordex's.
 - The app is called No Cookie Banners and uses the Chrome extension's icon.
 
-## Not yet specified
+### D5. The Apple and GitHub setup is the orchestrator's to do
 
-- The Apple side: the app record, signing profiles and upload key. Asked Eli.
+Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
+
+- Register the two app IDs in D4 and make a signing profile for each.
+- An App Store Connect app called "No Cookie Banners", with an internal tester group that has only Eli in it. If the name is taken, a close variation for the listing; on the device it still says No Cookie Banners.
+- A new App Store Connect API key for this app, with the App Manager role.
+- Secrets in this repo: that key, the profiles and the Apple Distribution certificate Horde and Hordex use, in an environment only `main` can use, which strangers' pull requests can't read.
+- A read-only deploy key for `eli0shin/xcode-sdk`.
+- Nothing goes to the App Store or to anyone but Eli.
+
+## Not yet specified
 
 ## Out of scope
 
