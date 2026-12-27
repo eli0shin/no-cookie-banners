@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@011-the-popup-and-its-title-read-properly-in-safari-and-chrome
 Tags: []
 Parent: 010-the-popup-reads-properly-in-light-and-dark-mode
 Blocked-By: []
