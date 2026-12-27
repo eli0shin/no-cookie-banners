@@ -1,4 +1,4 @@
-// Builds the unpacked extension into dist/unpacked and the store upload into dist/no-cookie-banners-<version>.zip.
+// Builds the unpacked extension into dist/unpacked, which the iPhone and iPad app (ios/) carries too, and the store upload into dist/no-cookie-banners-<version>.zip.
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -26,7 +26,7 @@ await build({
   outdir: out,
   bundle: true,
   format: 'iife',
-  target: 'chrome120',
+  target: ['chrome120', 'safari26.2'],
   // Readable output keeps the store review simple; the store forbids obfuscated code.
   minify: false,
   legalComments: 'inline',

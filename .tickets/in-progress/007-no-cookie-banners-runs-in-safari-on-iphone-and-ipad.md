@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@007-no-cookie-banners-runs-in-safari-on-iphone-and-ipad
 Tags: []
 Parent: 006-no-cookie-banners-in-safari-on-iphone-and-ipad
 Blocked-By: []

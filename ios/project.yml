@@ -1,0 +1,59 @@
+# The iPhone and iPad app that carries the extension for Safari: the same files Chrome loads, from
+# dist/unpacked. `npm run ios:project` builds them, then makes NoCookieBanners.xcodeproj from this file.
+name: NoCookieBanners
+options:
+  minimumXcodeGenVersion: 2.45.0
+  deploymentTarget:
+    # The app shows whether the extension is on and opens its settings, which Safari offers apps from 26.2.
+    iOS: '26.2'
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: GY6L5GL2Z7
+    SWIFT_VERSION: 6.0
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    GENERATE_INFOPLIST_FILE: NO
+    TARGETED_DEVICE_FAMILY: '1,2'
+targets:
+  NoCookieBanners:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: [Info.plist]
+    dependencies:
+      - target: NoCookieBannersExtension
+    settings:
+      base:
+        INFOPLIST_FILE: App/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.eli0shin.no-cookie-banners
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  NoCookieBannersExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Extension
+        excludes: [Info.plist]
+      # Safari looks for the extension's files at the top of the bundle, with icons/ as a folder.
+      - path: ../dist/unpacked
+        group: Resources
+        buildPhase: resources
+        excludes: [icons]
+      - path: ../dist/unpacked/icons
+        group: Resources
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: Extension/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.eli0shin.no-cookie-banners.extension
+        SKIP_INSTALL: YES
+schemes:
+  NoCookieBanners:
+    build:
+      targets:
+        NoCookieBanners: all
+    run:
+      config: Debug
