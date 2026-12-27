@@ -23,3 +23,7 @@ The width stays 320px (D2).
 Read in the code, not proven as the cause: `src/popup.html`, shared by both browsers, declares no `color-scheme` and has no dark styles. Its text colors are fixed dark ones.
 
 Done when it is merged and the PR shows screenshots of the popup, before and after, in light and dark mode on each of those screens and in Chrome.
+
+## Resolution
+
+Merged PR #10 as 2c8875c. The popup follows light and dark mode in Safari and Chrome; the width is still 320px. The fixed title was seen in Safari on the closed iPhone Duo simulator, in dark and light mode. Not seen with the fix: Safari on the open Duo, a failed entry in Safari, the iPad mini. Eli called those off (map 010, D4).
