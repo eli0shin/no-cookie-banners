@@ -54,7 +54,7 @@ Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
 - A new App Store Connect API key for this app, with the App Manager role.
 - Secrets in this repo: that key, the profiles and the Apple Distribution certificate Horde and Hordex use, in an environment only `main` can use, which strangers' pull requests can't read.
 - A read-only deploy key for `eli0shin/xcode-sdk`.
-- Secret names 008's workflow reads, still to set in `signed-release`: `APP_STORE_CONNECT_API_KEY_ID`, `APP_STORE_CONNECT_API_ISSUER_ID`, `APP_STORE_CONNECT_API_KEY_P8`, `APP_STORE_PROVISIONING_PROFILE_APP_BASE64`, `APP_STORE_PROVISIONING_PROFILE_EXTENSION_BASE64`. 008's PR must not merge before they and the app record with its tester group exist.
+- Done 2026-12-27: the app record is No Cookie Banners, `6852764311`. Its internal group "Testers" has only Eli and gets every build. All secrets are set in `signed-release`. Local copies are in `~/.local/state/no-cookie-banners-signing`; never print, copy into the repo or delete them. The certificate and profiles expire 2027-12-24.
 - Nothing goes to the App Store or to anyone but Eli.
 
 ### D6. NU.nl stays a known exception
