@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>GEDI consent banner and wall</title>
+    <style>
+      #iubenda-cs-banner,
+      .cookiewall {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+        background: #fff;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like repubblica.it</h1>
+    <div id="iubenda-cs-banner">
+      <p>Noi e terze parti selezionate utilizziamo cookie o tecnologie simili.</p>
+      <p id="press-again"></p>
+      <button class="iubenda-cs-close-btn iubenda-cs-reject-btn">Continua senza accettare</button>
+      <button class="iubenda-cs-accept-btn">Accetta</button>
+    </div>
+    <div class="cookiewall" hidden>
+      <p>L'accesso ai nostri contenuti senza abbonamento è soggetto al consenso.</p>
+      <button id="cookieWallConsentButton" data-action="close">Accetta</button>
+      <button data-action="forward">Rifiuta e abbonati</button>
+    </div>
+    <script>
+      const banner = document.getElementById('iubenda-cs-banner');
+      const wall = document.querySelector('.cookiewall');
+      let presses = 0;
+      // Someone who refused earlier gets the wall straight away.
+      if (new URLSearchParams(location.search).has('refused')) {
+        banner.remove();
+        wall.hidden = false;
+      }
+      // The banner asks to press Accept again before it goes.
+      banner.querySelector('.iubenda-cs-accept-btn').addEventListener('click', () => {
+        presses += 1;
+        document.getElementById('press-again').textContent = `Premi ancora per continuare ${presses}/2`;
+        if (presses < 3) return;
+        document.body.dataset.clicked = 'accept';
+        banner.remove();
+      });
+      banner.querySelector('.iubenda-cs-reject-btn').addEventListener('click', () => {
+        document.body.dataset.clicked = 'reject';
+        banner.remove();
+        wall.hidden = false;
+      });
+      document.getElementById('cookieWallConsentButton').addEventListener('click', () => {
+        document.body.dataset.clicked = 'wall-accept';
+        wall.hidden = true;
+      });
+    </script>
+  </body>
+</html>

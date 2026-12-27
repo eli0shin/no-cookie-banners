@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <title>Il Fatto Quotidiano wall</title>
+    <style>
+      #cl-consent,
+      #fov-noconsent {
+        position: fixed;
+        inset: 0;
+        padding: 24px;
+        background: #fff;
+      }
+      #fov-noconsent.hidden {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like ilfattoquotidiano.it</h1>
+    <div id="fov-noconsent" class="ovl-noconsent hidden">
+      <div class="ovl-noconsent__close"></div>
+      <p>Non riesci a leggere ilfattoquotidiano.it perché hai negato i consensi relativi alla pubblicità.</p>
+      <a href="#" class="ovl-noconsent__btn">Accetta i consensi</a>
+      <a href="#" class="ovl-noconsent__btn">Rifiuta e Sostienici</a>
+    </div>
+    <div id="cl-consent">
+      <p>Noi e i nostri partner utilizziamo cookie.</p>
+      <button data-role="b_options">Opzioni</button>
+      <button data-role="b_agree">Accetta</button>
+    </div>
+    <script>
+      const wall = document.getElementById('fov-noconsent');
+      const banner = document.getElementById('cl-consent');
+      for (const button of banner.querySelectorAll('button')) {
+        button.addEventListener('click', () => {
+          document.body.dataset.clicked = button.dataset.role;
+          banner.remove();
+        });
+      }
+      // Visitors outside Europe aren't asked. They get the wall a while after the page loads, and it keeps coming back.
+      if (new URLSearchParams(location.search).has('outside-europe')) {
+        banner.remove();
+        setTimeout(() => setInterval(() => wall.classList.remove('hidden'), 200), 2000);
+        wall.addEventListener('click', () => wall.classList.add('hidden'));
+      }
+    </script>
+  </body>
+</html>

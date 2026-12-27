@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>adidas consent dialog</title>
+    <style>
+      dialog {
+        position: fixed;
+        inset: auto 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>A site like adidas.com</h1>
+    <dialog class="stripes_v7_gl-modal cookie-consent-modal" open>
+      <h6>Cookie use for the best adidas experience</h6>
+      <button id="glass-gdpr-default-consent-accept-button">Accept All</button>
+      <button id="glass-gdpr-default-consent-reject-button-central">Reject Non-Necessary Cookies</button>
+      <button data-auto-id="glass-gdpr-default-consent-manage-button">Manage Preferences</button>
+    </dialog>
+    <script>
+      for (const button of document.querySelectorAll('dialog button')) {
+        button.addEventListener('click', () => {
+          document.body.dataset.clicked = button.textContent;
+          document.querySelector('dialog').remove();
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -144,13 +144,31 @@ const consentWalls = [
     cmp: 'wetter-contentpass',
     clicked: 'cmp-btn-accept',
   },
+  {
+    site: 'https://www.wetter.com/deutschland/',
+    fixture: 'wetter-overlay.html',
+    wall: '#wall',
+    cmp: 'wetter-contentpass',
+    clicked: 'Akzeptieren und weiter',
+  },
+  {
+    site: 'https://www.repubblica.it/',
+    fixture: 'gedi-wall.html',
+    wall: '#iubenda-cs-banner',
+    cmp: 'gedi-cookie-wall',
+    clicked: 'accept',
+  },
+  {
+    site: 'https://www.lastampa.it/',
+    fixture: 'gedi-wall.html',
+    wall: '#iubenda-cs-banner',
+    cmp: 'gedi-cookie-wall',
+    clicked: 'accept',
+  },
 ];
 
 for (const { site, fixture, wall, cmp, clicked } of consentWalls) {
-  test(`accepts the consent wall on ${new URL(site).hostname}, whose other choice is to pay`, async ({
-    context,
-    extension,
-  }) => {
+  test(`accepts the consent wall on ${site}, whose other choice is to pay`, async ({ context, extension }) => {
     await serveFixtureAt(context, site, fixture);
     const page = await context.newPage();
     await page.goto(site);
@@ -162,3 +180,114 @@ for (const { site, fixture, wall, cmp, clicked } of consentWalls) {
       .toMatchObject({ badge: '1', record: { entries: [{ cmp, outcome: 'clicked' }] } });
   });
 }
+
+const siteBanners = [
+  {
+    title: 'accepts Le Figaro’s banner, since refusing leads to a login page',
+    site: 'https://www.lefigaro.fr/',
+    fixture: 'lefigaro-appconsent.html',
+    banner: '#consent-window',
+    cmp: 'lefigaro-appconsent',
+    clicked: 'Accept all',
+  },
+  {
+    title: 'keeps pressing Reject on iubenda.com until its banner goes',
+    site: 'https://www.iubenda.com/en/',
+    fixture: 'iubenda-site.html',
+    banner: 'tb-banner-wrapper',
+    cmp: 'iubenda-site',
+    clicked: 'Reject',
+  },
+  {
+    title: 'accepts Il Fatto Quotidiano’s banner, though its wall is in the page too',
+    site: 'https://www.ilfattoquotidiano.it/',
+    fixture: 'ilfatto-wall.html',
+    banner: '#cl-consent',
+    cmp: 'ilfatto-consent',
+    clicked: 'b_agree',
+  },
+  {
+    title: 'rejects optional cookies in IKEA’s banner',
+    site: 'https://www.ikea.com/de/de/',
+    fixture: 'ikea-consent.html',
+    banner: 'ikea-cookie-consent',
+    cmp: 'ikea-cookie-consent',
+    clicked: 'rejectOptional',
+  },
+  {
+    title: 'accepts the dialog on adidas.com',
+    site: 'https://www.adidas.com/us',
+    fixture: 'adidas-modal.html',
+    banner: '.cookie-consent-modal',
+    cmp: 'adidas-consent-modal',
+    clicked: 'Accept All',
+  },
+  {
+    title: 'closes The Verge’s privacy notice, which ignores early clicks',
+    site: 'https://www.theverge.com/',
+    fixture: 'theverge-notice.html',
+    banner: 'aside',
+    cmp: 'theverge-privacy-notice',
+    clicked: 'dismiss',
+  },
+];
+
+for (const { title, site, fixture, banner, cmp, clicked } of siteBanners) {
+  test(title, async ({ context, extension }) => {
+    await serveFixtureAt(context, site, fixture);
+    // Le Figaro’s banner script; the rule only needs its address.
+    await context.route('https://cdn.appconsent.io/**', (route) => route.fulfill({ status: 404 }));
+    const page = await context.newPage();
+    await page.goto(site);
+
+    await expect(page.locator('body')).toHaveAttribute('data-clicked', clicked, { timeout: 15_000 });
+    await expect(page.locator(banner)).toHaveCount(0);
+    await expect
+      .poll(() => extension.tabState(site))
+      .toMatchObject({ badge: '1', record: { entries: [{ cmp, outcome: 'clicked' }] } });
+  });
+}
+
+test('accepts the wall that an earlier refusal brings up on repubblica.it', async ({ context, extension }) => {
+  const url = 'https://www.repubblica.it/?refused';
+  await serveFixtureAt(context, url, 'gedi-wall.html');
+  const page = await context.newPage();
+  await page.goto(url);
+
+  await expect(page.locator('body')).toHaveAttribute('data-clicked', 'wall-accept');
+  await expect(page.locator('.cookiewall')).toBeHidden();
+  await expect
+    .poll(() => extension.tabState(url))
+    .toMatchObject({ badge: '1', record: { entries: [{ cmp: 'gedi-cookie-wall', outcome: 'clicked' }] } });
+});
+
+test('hides Il Fatto Quotidiano’s wall for good, though the page keeps opening it', async ({ context, extension }) => {
+  const url = 'https://www.ilfattoquotidiano.it/?outside-europe';
+  await serveFixtureAt(context, url, 'ilfatto-wall.html');
+  const page = await context.newPage();
+  await page.goto(url);
+
+  await expect
+    .poll(() => extension.tabState(url), { timeout: 15_000 })
+    .toMatchObject({ badge: '1', record: { entries: [{ cmp: 'ilfatto-consent', outcome: 'clicked' }] } });
+  await expect(page.locator('#fov-noconsent')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#fov-noconsent')).toBeHidden();
+});
+
+test('accepts heise’s banner in its frame, since its settings don’t let visitors refuse', async ({
+  context,
+  extension,
+}) => {
+  const url = 'https://www.heise.de/';
+  const frameUrl = 'https://cmp.heise.de/index.html?message_id=1';
+  await serveFixtureAt(context, url, 'heise.html');
+  await serveFixtureAt(context, frameUrl, 'heise-message.html');
+  const page = await context.newPage();
+  await page.goto(url);
+
+  await expect(page.locator('body')).toHaveAttribute('data-clicked', 'agree');
+  await expect(page.locator('#sp_message_container_1')).toHaveCount(0);
+  await expect
+    .poll(async () => (await extension.tabState(url)).record?.entries)
+    .toContainEqual(expect.objectContaining({ cmp: 'heise-sourcepoint', outcome: 'clicked', url: frameUrl }));
+});
