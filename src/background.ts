@@ -1,6 +1,7 @@
 import { evalSnippets, type EvalMessage } from '@duckduckgo/autoconsent';
 import { initResponse } from './init-response';
 import type { FromContent, ToContent } from './messages';
+import { pageOfFrame } from './page-of-frame';
 import {
   badgeText,
   badgeTitle,
@@ -76,23 +77,6 @@ function updateTab(tabId: number, change: (tab: TabState) => TabState): void {
   });
 }
 
-/**
- * The top-level document (page) a subframe belongs to, found by walking up its parent frames. A tab can
- * hold several pages at once (shown, prerendering, cached), so the tab alone doesn't say which.
- * Call it while the frame certainly exists: when it starts.
- */
-async function pageOfFrame(sender: Sender): Promise<string | undefined> {
-  let documentId = sender.documentId;
-  // Frames nest only so deep; the bound guards against a loop.
-  for (let depth = 0; documentId && depth < 64; depth++) {
-    const frame = await chrome.webNavigation.getFrame({ documentId }).catch(() => null);
-    if (!frame) return undefined;
-    if (!frame.parentDocumentId) return documentId;
-    documentId = frame.parentDocumentId;
-  }
-  return undefined;
-}
-
 void chrome.action.setBadgeBackgroundColor({ color: '#1f6f4a' });
 
 chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
@@ -109,7 +93,7 @@ chrome.runtime.onMessage.addListener((message: FromContent, sender) => {
       sendToFrame(tabId, sender, initResponse(sender.url ?? message.url, message.isTop));
       // Look up the frame’s page now: by the time its results arrive, the site may have removed the frame.
       if (!message.isTop) {
-        void pageOfFrame(sender).then((page) => {
+        void pageOfFrame(tabId, sender).then((page) => {
           if (page) sendToFrame(tabId, sender, { type: 'framePage', page });
         });
       }

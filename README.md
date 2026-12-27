@@ -1,6 +1,6 @@
 # No Cookie Banners
 
-A Chrome (Manifest V3) extension that gets cookie consent banners out of the way automatically, so you never see them. Which button it clicks doesn't matter: it takes whichever one makes the banner go away.
+A Chrome (Manifest V3) extension that gets cookie consent banners out of the way automatically, so you never see them. Which button it clicks doesn't matter: it takes whichever one makes the banner go away. An iPhone and iPad app carries the same extension for Safari (see [Safari on iPhone and iPad](#safari-on-iphone-and-ipad)).
 
 It is built on DuckDuckGo's [autoconsent](https://github.com/duckduckgo/autoconsent) library, as `docs/research.md` recommends:
 
@@ -38,6 +38,22 @@ The version comes from `package.json`. Store releases set their own version (see
 4. Pin the extension from the puzzle-piece menu to see its badge.
 
 After rebuilding, click the reload arrow on the extension's card in `chrome://extensions`. Chrome loads the directory in place, so copy `dist/unpacked` somewhere stable first if the checkout may move or be deleted.
+
+## Safari on iPhone and iPad
+
+`ios/` is an app that carries the extension for Safari on iOS 26.2 or later. It holds the files in `dist/unpacked` as they are, so Safari gets the same code and rules as Chrome. The app's one screen says how to turn the extension on and allow it on every website, which iOS leaves to the user.
+
+Requires Xcode and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+
+```sh
+npm run ios:project   # builds the extension, then writes ios/NoCookieBanners.xcodeproj
+```
+
+Open the project in Xcode and run it in a simulator, then follow the steps in the app. The project isn't committed: change `ios/project.yml` instead, and run `npm run ios:project` again after changing the extension.
+
+Safari differs from Chrome in one thing the extension uses: it looks frames up by tab and frame id, not by document id (`src/page-of-frame.ts`). The end-to-end tests run in Chromium only, so check a change to `src/background.ts` or `src/content.ts` in a simulator too.
+
+`node ios/render-icon.mjs` renders the app icon from `src/icons/icon.svg`.
 
 ## Checks and tests
 
