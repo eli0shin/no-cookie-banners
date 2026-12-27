@@ -61,3 +61,5 @@ Eli (answer to q1, 2026-12-27): "A", yes to all of it, set up as Hordex is:
 ## Out of scope
 
 - Safari on the Mac.
+
+- Told to Eli 2026-12-27, his to decide: in dark mode on iPhone, Safari's title above the popup is white on white. Fixing it would also change Chrome's popup.

@@ -2,8 +2,7 @@
 Assigned-To:
 Tags: []
 Parent: 006-no-cookie-banners-in-safari-on-iphone-and-ipad
-Blocked-By:
-  - 007-no-cookie-banners-runs-in-safari-on-iphone-and-ipad
+Blocked-By: []
 ---
 # Real sites show no cookie banners in Safari on iPhone and iPad
 

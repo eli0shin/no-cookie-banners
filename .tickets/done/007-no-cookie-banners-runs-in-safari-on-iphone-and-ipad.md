@@ -19,3 +19,9 @@ Not checked by anyone yet: whether Safari on iOS supports what the Chrome versio
 008 will compile this app on Linux with Eli's fork of `xtool`, not Xcode. What that can't build is in Hordex's answer, `~/.local/state/tickets/hordex/done/006-find-out-whether-hordex-can-build-for-testflight-on-linux.md`; an Icon Composer icon is one such thing.
 
 Done when it is merged and, in Safari on an iPhone Duo and an iPad mini simulator, the repo's test pages with banners lose them and the one without is left alone. The PR says what was seen on each. If Safari can't do something the Chrome version does, tell the orchestrator what Eli would notice.
+
+## Resolution
+
+Merged PR #6 as 5c3dc60. In Safari on iPhone Duo and iPad mini simulators (iOS 27.3), every test page with a banner lost it, the banner inside a frame included, and the page without one was left alone. The only code Safari needed is `src/page-of-frame.ts`. Not checked: private tabs, going Back to an earlier page, a real device.
+
+For 008: run `npm run ios:project` first, which needs XcodeGen and also writes the shared scheme `NoCookieBanners`. The version is fixed at 0.1.0 (build 1) in `ios/project.yml`, so 008 sets it for each release. The Linux build hasn't been tried.
