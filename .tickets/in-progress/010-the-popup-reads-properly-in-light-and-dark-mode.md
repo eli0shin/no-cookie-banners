@@ -55,3 +55,7 @@ So 011 merges without the iPad mini, without the fixed popup on the open Duo, an
 ## Out of scope
 
 - Which banners the extension handles, and how.
+
+## Progress
+
+- 011 merged as 2c8875c. 0.1.40 (`20261227.155413`) is on TestFlight for Eli. The Chrome Web Store has 0.1.40, pending Google's review; 0.1.31 was still the live version on 2026-12-27. The map closes once 0.1.40 is live there.
