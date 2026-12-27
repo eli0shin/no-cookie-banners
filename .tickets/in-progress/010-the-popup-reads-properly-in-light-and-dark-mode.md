@@ -42,6 +42,12 @@ Eli asked "or maybe there is no issue?" about two screenshots of the popup on hi
 
 Screenshots, in `/Users/elioshinsky/.local/state/herdr-core/default/files/t2y5/`: `IMG_0118.png` and `IMG_0119.png` open, `IMG_0121.png` closed.
 
+### D4. No iPad mini check and no more simulator runs
+
+Eli, in ticket 011's worker session, 2026-12-27: "what the fuck do you need an ipad mini for", "its a fucking title color and youre 30 minutes in", and later "you are done here. open the fucking pr and stop fucking wasting my time".
+
+The orchestrator reads that as: 011 merges without the iPad mini, without the fixed popup on the open Duo, and without before and after screenshots of every screen. This replaces what 011's "Done when" asks for. The fixed title was seen on the closed Duo simulator, in dark and light mode.
+
 ## Not yet specified
 
 ## Out of scope
