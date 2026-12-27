@@ -49,3 +49,13 @@ Run 52065752808, on a throwaway branch since deleted, built the app with nothing
 - The extension has the same files, and the build fails if one differs from `dist/unpacked`.
 - xtool compiles this app's asset catalog, so nothing is made on a Mac. It writes the icon in the older separate sizes, where Xcode keeps one 1024 px image. The sizes and the pictures checked are right.
 - The `copypng` stand-in from MyGoLinks' ticket 042 is needed here too.
+
+## Resolution
+
+Merged PR #7 as 621b80c. All builds below were made, signed and uploaded on Linux, and reached the internal testers:
+
+- The merge's run 52124528894 put up 0.1.29.
+- Dependabot's autoconsent bump to 19.6.0 (PR #9) then merged itself and started run 52124828380, which put up 0.1.31 (`20261227.144443`), and the Chrome publish.
+- A run started by hand on the same commit, 52125569551, put it up again as `20261227.144443.1`.
+
+What the monthly job must call is above. It joins the job in proxmox-config ticket 222.

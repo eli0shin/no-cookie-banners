@@ -69,3 +69,9 @@ Eli (answer to q2, 2026-12-27): "A", leave it as a known exception. Its consent 
 
 - Told to Eli 2026-12-27, his to decide: in dark mode on iPhone, Safari's title above the popup is white on white. Fixing it would also change Chrome's popup.
 - The monthly job is live and its GitHub token can reach this repo (MyGoLinks orchestrator, t40k, 2026-12-27). Once 008's workflow has put a build on TestFlight, send t40k its file name, ref and inputs so this app is added.
+
+## Resolution
+
+007, 008 and 009 are done. No Cookie Banners is on TestFlight for Eli, and every merge and the weekly rules bump put up a new build. Eli, via the Chief of Staff (2026-12-27): "ok salesforce worked. i tjibk i had already accepted the banner on other sites so it wasnt showing". That is the only real-device check so far, and he didn't say which device.
+
+Results from the simulators are in `docs/live-check.md`. Not checked there: Safari on the Duo's inner screen, private tabs, and going Back to an earlier page.
