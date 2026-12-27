@@ -17,6 +17,7 @@ The No Cookie Banners popup, its title included, reads properly in light and dar
 ## Rules every worker follows
 
 - No load or stress tests on Eli's Mac.
+- Only one iPhone or iPad simulator runs at a time on Eli's Mac, counting every agent's. Before booting one, check with `xcrun simctl list devices booted` that no other is running. Use one, shut it down, then boot the next. Leave other agents' simulators alone. Eli, in the Horde orchestration session, 2026-12-27: "there is never a reason to be running multiple motherfucking simulators on my fucking macbook".
 - Don't install a build on Eli's iPhone or iPad. They get builds from TestFlight. Test in simulators you make for this work, and delete them when you're done.
 - Ask through the orchestrator before anything on Apple's websites or API that creates, changes or removes something in Eli's account, and before using his signing files.
 - Write to anyone as Eli only with his specific authority for that message.
