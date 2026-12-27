@@ -1,5 +1,5 @@
 ---
-Assigned-To:
+Assigned-To: no-cookie-banners@008-every-merge-puts-no-cookie-banners-on-testflight
 Tags: []
 Parent: 006-no-cookie-banners-in-safari-on-iphone-and-ipad
 Blocked-By: []

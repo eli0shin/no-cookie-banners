@@ -3,3 +3,4 @@ dist/
 test-results/
 playwright-report/
 ios/NoCookieBanners.xcodeproj/
+ios/xtool/
