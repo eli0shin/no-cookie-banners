@@ -1,0 +1,35 @@
+---
+Assigned-To:
+Tags:
+  - wayfinder-map
+Parent:
+Blocked-By: []
+---
+
+## Destination
+
+The No Cookie Banners popup, its title included, reads properly in light and dark mode in Safari on the iPhone Duo (closed and open) and the iPad mini, and in Chrome. The fix has reached TestFlight and the Chrome Web Store.
+
+## Eli's words
+
+- Chief of Staff chat, 2026-12-27, assignment a62: "i did test the duo ooened up. ohhh is that why it looks like shit???? yeah fix the fucking extension title. i think thats an issue on chrome too."
+
+## Rules every worker follows
+
+- No load or stress tests on Eli's Mac.
+- Don't install a build on Eli's iPhone or iPad. They get builds from TestFlight. Test in simulators you make for this work, and delete them when you're done.
+- Ask through the orchestrator before anything on Apple's websites or API that creates, changes or removes something in Eli's account, and before using his signing files.
+- Write to anyone as Eli only with his specific authority for that message.
+- Never remove the superagent extension from Eli's Chrome.
+
+## Decisions so far
+
+### D1. Fix the popup in both browsers
+
+Eli, quoted above: the title gets fixed, in Safari and in Chrome. Map 006 had left it because the fix also changes Chrome's popup.
+
+## Not yet specified
+
+## Out of scope
+
+- Which banners the extension handles, and how.
